@@ -33,7 +33,7 @@
   if(w.i===1||w.i===4){X.save();X.globalAlpha=.06;for(let j=0;j<3;j++){const x=((j*83+t*.08-camera*.35)%250+250)%250-45;const mist=X.createRadialGradient(x,67,0,x,67,43);mist.addColorStop(0,'#b1d9e8');mist.addColorStop(1,'#b1d9e800');X.fillStyle=mist;X.fillRect(x-43,60,86,13)}X.restore()}
  }
  const objects=['oak','cactus','mesa','mountain','cloud','pine','workshop','temple','laboratory','portal','lantern','grass','rock','crystal'];
- const manifest={idleSheet:'assets/sprites/team-idle.png',challengeUI:'assets/modular/challenge-ui.png?v=urban',motionSheet:'assets/sprites/team-motion.png',lifeFull:'assets/modular/life-full.svg',lifeEmpty:'assets/modular/life-empty.svg',deliveryTank:'assets/modular/fuel.png',crates:'assets/modular/crates.png',signal:'assets/modular/signal.png',streetPad:'assets/modular/street-pad.png',depthSheet:'assets/sprites/team-depth.png',hurdle:'assets/modular/hurdle.png',facades:"assets/modular/business-reference-v2.png",senacFront:"assets/modular/business-senac-front.png",cityDepth:'assets/modular/city-depth.png',forestDepth:'assets/modular/forest-depth.png',natureAnimation:'assets/modular/nature-animated.png',interactiveAnimation:'assets/modular/interactive-animated.png',terrain:'assets/modular/terrain.png',effects:'assets/modular/effects.png',legacyProps:'assets/sprites/props.png',icons:'assets/sprites/interface.png'};
+ const manifest={idleSheet:'assets/sprites/team-idle.png',challengeUI:'assets/modular/challenge-ui.png?v=urban',motionSheet:'assets/sprites/team-motion-original.png',lifeFull:'assets/modular/life-full.svg',lifeEmpty:'assets/modular/life-empty.svg',deliveryTank:'assets/modular/fuel.png',crates:'assets/modular/crates.png',signal:'assets/modular/signal.png',streetPad:'assets/modular/street-pad.png',depthSheet:'assets/sprites/team-depth.png',hurdle:'assets/modular/hurdle.png',facades:"assets/modular/business-reference-v2.png",senacFront:"assets/modular/business-senac-front.png",cityDepth:'assets/modular/city-depth.png',forestDepth:'assets/modular/forest-depth.png',natureAnimation:'assets/modular/nature-animated.png',interactiveAnimation:'assets/modular/interactive-animated.png',terrain:'assets/modular/terrain.png',effects:'assets/modular/effects.png',legacyProps:'assets/sprites/props.png',icons:'assets/sprites/interface.png'};
  objects.forEach(key=>manifest[key]='assets/modular/'+key+'.png');
  // Storefronts from the left edge of each street up to its main landmark.
  const firstShops=[
@@ -412,13 +412,13 @@
   const stepLength=w.visual?.stepLength??w.stepLength??WALK_STEP;
   const crouch=w.visual?.crouch??w.crouch??0;
   const spriteIndex=mode==='jump'?(z>3?4:1):dash?0:crouch>.65?5:moving?Math.floor(phase)%4:-1;
-  const depthIndex=mode==='jump'&&z>3?2:dash?Math.floor(phase)%2:-1;
+  const depthIndex=-1;
   const sprite=side?movementFrames[w.ch]?.[spriteIndex]:
    depthIndex>=0?depthFrames[w.ch]?.[(w.vw==='b'?3:0)+depthIndex]:null;
   const striding=!side&&!sprite&&(moving||weight>.01)&&!dash&&mode!=='jump';
   const gait=striding&&depthStride(w.ch,w.vw,phase,weight,stepLength,crouch);
   // Always use a complete profile frame, including the first frame after braking.
-  const profile=side&&(sprite||idleFrames[w.ch]);
+  const profile=side&&(sprite||alignedHeroPose(w.ch,'s',0));
   const im=profile||sprite||gait||heroPose(w.ch,w.vw||'s',frame,action,phase,weight,stepLength,
    (w.gaitX??1)*(side?w.dir:1),w.gaitY??0,!SET.reduced,
    Math.max(w.visual?.crouch??w.crouch??0,SET.reduced?0:.32*Math.sin(Math.PI*landing)));
@@ -917,7 +917,7 @@
    const scale=270/art.height;
    g.drawImage(art,(256-art.width*scale)/2,318-art.height*scale,art.width*scale,art.height*scale);
    idleFrames[row]=out;
-   movementFrames[row]=motionRow(ASSETS.motionSheet,row,[0,315,535,808,1026,1270,1536]);
+   movementFrames[row]=motionRow(ASSETS.motionSheet,row,[0,285,530,785,1035,1270,1536]);
    depthFrames[row]=motionRow(ASSETS.depthSheet,row,[0,285,525,765,1005,1250,1536],true);
   }
   SPRITES.streetPad=whole('streetPad',360,144);
