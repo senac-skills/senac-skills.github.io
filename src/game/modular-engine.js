@@ -411,14 +411,15 @@
   if(w.inv>0&&w.inv<=36&&!SET.reduced&&((t>>2)&1))X.globalAlpha=.45;
   const stepLength=w.visual?.stepLength??w.stepLength??WALK_STEP;
   const crouch=w.visual?.crouch??w.crouch??0;
-  const spriteIndex=mode==='jump'?(z>3?4:1):dash?0:crouch>.65&&!moving?5:-1;
+  const spriteIndex=mode==='jump'?(z>3?4:1):dash?0:crouch>.65?5:moving?Math.floor(phase)%4:-1;
   const depthIndex=mode==='jump'&&z>3?2:dash?Math.floor(phase)%2:-1;
   const sprite=side?movementFrames[w.ch]?.[spriteIndex]:
    depthIndex>=0?depthFrames[w.ch]?.[(w.vw==='b'?3:0)+depthIndex]:null;
-  const striding=!sprite&&(moving||weight>.01)&&!dash&&mode!=='jump';
-  const gait=striding&&(side?profileStride(w.ch,phase,weight,stepLength,crouch):
-   depthStride(w.ch,w.vw,phase,weight,stepLength,crouch));
-  const im=sprite||gait||heroPose(w.ch,w.vw||'s',frame,action,phase,weight,stepLength,
+  const striding=!side&&!sprite&&(moving||weight>.01)&&!dash&&mode!=='jump';
+  const gait=striding&&depthStride(w.ch,w.vw,phase,weight,stepLength,crouch);
+  // Always use a complete profile frame, including the first frame after braking.
+  const profile=side&&(sprite||alignedHeroPose(w.ch,'s',0));
+  const im=profile||sprite||gait||heroPose(w.ch,w.vw||'s',frame,action,phase,weight,stepLength,
    (w.gaitX??1)*(side?w.dir:1),w.gaitY??0,!SET.reduced,
    Math.max(w.visual?.crouch??w.crouch??0,SET.reduced?0:.32*Math.sin(Math.PI*landing)));
   X.translate(x,y-z+(im.groundOffset||0));
@@ -507,6 +508,7 @@
 
   const propKeys={tree:'oak',rock:'rock',rockT:'rock',rockP:'rock',crysB:'crystal',crysP:'violet-crystal',cactus:'cactus',crate:'crate',barrel:'barrel',statue:'statue'};
   w.ob.forEach(o=>{if(!o.collisionOnly)list.push({y:o.y,draw:()=>{shadow(o.x,o.y,9,.35);const key=propKeys[o.n]||'rock',size=key==='oak'?[18,29]:key==='cactus'?[11,24]:key==='statue'?[10,17]:key==='crystal'||key==='violet-crystal'?[10,15]:[10,10];edged(SPRITES[key],o.x-size[0]/2,o.y-size[1],...size,SET.contrast?.85:.4,SET.contrast?'#fff3be':'#152131')}})});
+  if(w.tank)list.push(w.tank);
   w.en.forEach(o=>list.push({y:o.y,draw:()=>boss(o,t,w.visual?.enemyAlpha??1,i)}));
   for(const item of w.items||[]){
    if(!item.g)list.push({y:item.y,draw:()=>drawPickup(w,item,t)});
@@ -581,9 +583,12 @@
   let delivery=0;
   w.hint='';
   if(w.i===0)w.practice=1;
-  up();w.draw=()=>{
+  w.tank=tank;
+  tank.draw=()=>{
    X.drawImage(ASSETS.deliveryTank,tank.x-tank.fw,tank.y-tank.fd,40,20);
    gauge(tank.x,tank.y-11,23,n===k?delivery/30:n/k,n===k?'#5fffd7':'#ffb645');
+  };
+  up();w.draw=()=>{
    if(w.i!==0||!w.play||w.practice===3)return;
    X.fillStyle='#ffe4a0';for(let x=30;x<63;x+=5)X.fillRect(x,95,3,1);
    X.fillStyle='#fff2bd';X.fillRect(53,82,2,13);X.fillRect(53,82,9,3);
