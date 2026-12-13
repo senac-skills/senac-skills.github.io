@@ -31,12 +31,12 @@ function approach(value, target, amount) {
 }
 
 const HERO_WIDTH=18.65, HERO_HEIGHT=23.3;
-const WALK_STEP=5.7, RUN_STEP=7.4;
+const WALK_STEP=10.5, RUN_STEP=13.8;
 
 function advanceGait(w,dx,dy,running){
   const distance=Math.hypot(dx,dy);
   if(!distance)return;
-  w.stepLength=approach(w.stepLength??WALK_STEP,running?lerp(RUN_STEP,8.6,clamp((distance-1.23)/.29,0,1)):WALK_STEP,.32);
+  w.stepLength=approach(w.stepLength??WALK_STEP,running?lerp(RUN_STEP,16,clamp((distance-1.23)/.29,0,1)):WALK_STEP,.45);
   w.stride+=2*distance/w.stepLength;
   const blend=(w.gaitX??0)*dx+(w.gaitY??0)*dy<=0?1:.67;
   w.gaitX=lerp(w.gaitX??dx/distance,dx/distance,blend);

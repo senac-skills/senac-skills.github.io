@@ -411,12 +411,14 @@
   if(w.inv>0&&w.inv<=36&&!SET.reduced&&((t>>2)&1))X.globalAlpha=.45;
   const stepLength=w.visual?.stepLength??w.stepLength??WALK_STEP;
   const crouch=w.visual?.crouch??w.crouch??0;
-  const running=mode==='run'||mode==='sprint';
-  const spriteIndex=mode==='jump'?(z>3?4:1):dash?0:crouch>.65&&!moving?5:running?Math.floor(phase)%4:-1;
-  const depthIndex=mode==='jump'&&z>3?2:running||dash?Math.floor(phase)%2:-1;
+  const spriteIndex=mode==='jump'?(z>3?4:1):dash?0:crouch>.65&&!moving?5:-1;
+  const depthIndex=mode==='jump'&&z>3?2:dash?Math.floor(phase)%2:-1;
   const sprite=side?movementFrames[w.ch]?.[spriteIndex]:
    depthIndex>=0?depthFrames[w.ch]?.[(w.vw==='b'?3:0)+depthIndex]:null;
-  const im=sprite||heroPose(w.ch,w.vw||'s',frame,action,phase,weight,stepLength,
+  const striding=!sprite&&(moving||weight>.01)&&!dash&&mode!=='jump';
+  const gait=striding&&(side?profileStride(w.ch,phase,weight,stepLength,crouch):
+   depthStride(w.ch,w.vw,phase,weight,stepLength,crouch));
+  const im=sprite||gait||heroPose(w.ch,w.vw||'s',frame,action,phase,weight,stepLength,
    (w.gaitX??1)*(side?w.dir:1),w.gaitY??0,!SET.reduced,
    Math.max(w.visual?.crouch??w.crouch??0,SET.reduced?0:.32*Math.sin(Math.PI*landing)));
   X.translate(x,y-z+(im.groundOffset||0));
