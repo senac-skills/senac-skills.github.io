@@ -40,7 +40,7 @@
   const pixel=document.createElement('canvas');
   pixel.width=image.naturalWidth;pixel.height=image.naturalHeight;
   const ctx=pixel.getContext('2d');
-  ctx.filter='brightness(1.22) saturate(1.2) contrast(1.08)';ctx.drawImage(image,0,0);
+  ctx.drawImage(image,0,0);
   const width=184,height=pixel.height/ids.length;
   const centers=[167,406,644,884,1122,1367];
   ids.forEach((id,row)=>id && heroSheets.set(id,{image,pixel,width,height,centers,y:row*height}));
