@@ -504,7 +504,7 @@
   const list=(w.scenery||decorations(i)).map(o=>({y:o.y,draw:()=>{if(o.x<camera-50||o.x>camera+span+50)return;draw(o.key,o.x,o.y,o.w,o.h)}}));
 
   const propKeys={tree:'oak',rock:'rock',rockT:'rock',rockP:'rock',crysB:'crystal',crysP:'violet-crystal',cactus:'cactus',crate:'crate',barrel:'barrel',statue:'statue'};
-  w.ob.forEach(o=>list.push({y:o.y,draw:()=>{shadow(o.x,o.y,9,.35);const key=propKeys[o.n]||'rock',size=key==='oak'?[18,29]:key==='cactus'?[11,24]:key==='statue'?[10,17]:key==='crystal'||key==='violet-crystal'?[10,15]:[10,10];edged(SPRITES[key],o.x-size[0]/2,o.y-size[1],...size,SET.contrast?.85:.4,SET.contrast?'#fff3be':'#152131')}}));
+  w.ob.forEach(o=>{if(!o.collisionOnly)list.push({y:o.y,draw:()=>{shadow(o.x,o.y,9,.35);const key=propKeys[o.n]||'rock',size=key==='oak'?[18,29]:key==='cactus'?[11,24]:key==='statue'?[10,17]:key==='crystal'||key==='violet-crystal'?[10,15]:[10,10];edged(SPRITES[key],o.x-size[0]/2,o.y-size[1],...size,SET.contrast?.85:.4,SET.contrast?'#fff3be':'#152131')}})});
   w.en.forEach(o=>list.push({y:o.y,draw:()=>boss(o,t,w.visual?.enemyAlpha??1,i)}));
   for(const item of w.items||[]){
    if(!item.g)list.push({y:item.y,draw:()=>drawPickup(w,item,t)});
@@ -562,6 +562,9 @@
   if(w.i===1||w.i===2)return streetChallenge(w,done);
   let n=0;
   w.px=32;w.spawnX=32;w.items=[];
+  // The pump occupies the upper lane. Leave the lower lane free for delivery.
+  const tank={x:294,y:86,fw:20,fd:20,collisionOnly:true};
+  w.ob.push(tank);
   const distance=196;
   for(let j=0;j<k;j++){
    const x=42+j*distance/Math.max(1,k-1),y=j%2?77:91;
@@ -571,14 +574,14 @@
   const up=()=>{
    w.objective=n===k?'Entrega • '+Math.floor(delivery*100/30)+'%':'Combustível • '+n+'/'+k;
    const next=w.items.find(p=>!p.g);
-   w.hint=next?(next.x<w.px?'← ':'→ ')+'Galão na faixa de '+(next.y<85?'cima':'baixo')+'.':'Estacione no tanque azul à direita até completar a entrega.';
+   w.hint=next?(next.x<w.px?'← ':'→ ')+'Galão na faixa de '+(next.y<85?'cima':'baixo')+'.':'Fique ao lado ou na frente do tanque azul até completar a entrega.';
   };
   let delivery=0;
   w.hint='';
   if(w.i===0)w.practice=1;
   up();w.draw=()=>{
-   X.drawImage(ASSETS.deliveryTank,274,75,40,20);
-   gauge(294,84,23,n===k?delivery/30:n/k,n===k?'#5fffd7':'#ffb645');
+   X.drawImage(ASSETS.deliveryTank,tank.x-tank.fw,tank.y-tank.fd,40,20);
+   gauge(tank.x,tank.y-11,23,n===k?delivery/30:n/k,n===k?'#5fffd7':'#ffb645');
    if(w.i!==0||!w.play||w.practice===3)return;
    X.fillStyle='#ffe4a0';for(let x=30;x<63;x+=5)X.fillRect(x,95,3,1);
    X.fillStyle='#fff2bd';X.fillRect(53,82,2,13);X.fillRect(53,82,9,3);
@@ -593,14 +596,15 @@
    }
   });
   if(n===k){
-   const inside=Math.abs(w.px-294)<=14&&Math.abs(w.py-87)<=8&&!w.z;
+   const dx=Math.abs(w.px-tank.x);
+   const inside=!w.z&&!blk(w,w.px,w.py)&&dx<=tank.fw+8&&w.py>=tank.y-12;
    delivery=clamp(delivery+(inside?1:-1),0,30);
    if(delivery===30){citySound('collect');done();return;}
   }
   up();
   };
   w.challengeLabel=camera=>{
-   if(n===k&&294-camera<widthOf(X)+8)sceneLabel('ENTREGAR',294-camera,69,'#91eaff');
+   if(n===k&&294-camera<widthOf(X)+8)sceneLabel('ENTREGAR',tank.x-camera,61,'#91eaff');
   };
  };
  function gauge(x,y,width,fraction,color){
