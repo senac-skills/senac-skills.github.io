@@ -33,7 +33,7 @@
   if(w.i===1||w.i===4){X.save();X.globalAlpha=.06;for(let j=0;j<3;j++){const x=((j*83+t*.08-camera*.35)%250+250)%250-45;const mist=X.createRadialGradient(x,67,0,x,67,43);mist.addColorStop(0,'#b1d9e8');mist.addColorStop(1,'#b1d9e800');X.fillStyle=mist;X.fillRect(x-43,60,86,13)}X.restore()}
  }
  const objects=['oak','cactus','mesa','mountain','cloud','pine','workshop','temple','laboratory','portal','lantern','grass','rock','crystal'];
- const manifest={challengeUI:'assets/modular/challenge-ui.png?v=urban',motionSheet:'assets/sprites/team-motion.png',lifeFull:'assets/modular/life-full.svg',lifeEmpty:'assets/modular/life-empty.svg',deliveryTank:'assets/modular/fuel.png',crates:'assets/modular/crates.png',signal:'assets/modular/signal.png',seal:'assets/modular/seal.png',hurdle:'assets/modular/hurdle.png',facades:"assets/modular/business-reference-v2.png",senacFront:"assets/modular/business-senac-front.png",cityDepth:'assets/modular/city-depth.png',forestDepth:'assets/modular/forest-depth.png',natureAnimation:'assets/modular/nature-animated.png',interactiveAnimation:'assets/modular/interactive-animated.png',terrain:'assets/modular/terrain.png',effects:'assets/modular/effects.png',legacyProps:'assets/sprites/props.png',icons:'assets/sprites/interface.png'};
+ const manifest={challengeUI:'assets/modular/challenge-ui.png?v=urban',motionSheet:'assets/sprites/team-motion.png',lifeFull:'assets/modular/life-full.svg',lifeEmpty:'assets/modular/life-empty.svg',deliveryTank:'assets/modular/fuel.png',crates:'assets/modular/crates.png',signal:'assets/modular/signal.png',streetPad:'assets/modular/street-pad.png',depthSheet:'assets/sprites/team-depth.png',hurdle:'assets/modular/hurdle.png',facades:"assets/modular/business-reference-v2.png",senacFront:"assets/modular/business-senac-front.png",cityDepth:'assets/modular/city-depth.png',forestDepth:'assets/modular/forest-depth.png',natureAnimation:'assets/modular/nature-animated.png',interactiveAnimation:'assets/modular/interactive-animated.png',terrain:'assets/modular/terrain.png',effects:'assets/modular/effects.png',legacyProps:'assets/sprites/props.png',icons:'assets/sprites/interface.png'};
  objects.forEach(key=>manifest[key]='assets/modular/'+key+'.png');
  // Storefronts from the left edge of each street up to its main landmark.
  const firstShops=[
@@ -413,7 +413,9 @@
   const crouch=w.visual?.crouch??w.crouch??0;
   const running=mode==='run'||mode==='sprint';
   const spriteIndex=mode==='jump'?(z>3?4:1):dash?0:crouch>.65&&!moving?5:running?Math.floor(phase)%4:-1;
-  const sprite=side&&!SET.reduced&&spriteIndex>=0?movementFrames[w.ch]?.[spriteIndex]:null;
+  const depthIndex=mode==='jump'&&z>3?2:running||dash?Math.floor(phase)%2:-1;
+  const sprite=side?movementFrames[w.ch]?.[spriteIndex]:
+   depthIndex>=0?depthFrames[w.ch]?.[(w.vw==='b'?3:0)+depthIndex]:null;
   const im=sprite||heroPose(w.ch,w.vw||'s',frame,action,phase,weight,stepLength,
    (w.gaitX??1)*(side?w.dir:1),w.gaitY??0,!SET.reduced,
    Math.max(w.visual?.crouch??w.crouch??0,SET.reduced?0:.32*Math.sin(Math.PI*landing)));
@@ -522,7 +524,7 @@
   const hero=w.visual||{x:w.px,y:w.py,z:w.z};
   let covered=(w.scenery||[]).some(o=>o.y>hero.y&&Math.abs(o.x-hero.x)<o.w*.42&&o.y-o.h<hero.y-hero.z-4);
   covered||=w.en.some(o=>o.y>hero.y&&o.y-hero.y<24&&Math.abs(o.x-hero.x)<11);
-  if(i>=0){for(const wx of (i===1?[]:i===0?[8,170]:[8,170,326])){const x=wx-camera*1.12;if(x<-25||x>span+24)continue;X.save();if(Math.abs(x-(hero.x-camera))<11){covered=true;X.globalAlpha=.52;}draw(wx===170?'ref-planter':'street-lamp'+[0,0,1,2,1][i],x,111,wx===170?24:11,wx===170?22:47);X.restore();}}
+  if(i>=0){for(const wx of (i===1?[]:i===0||i===2?[]:[8,170,326])){const x=wx-camera*1.12;if(x<-25||x>span+24)continue;X.save();if(Math.abs(x-(hero.x-camera))<11){covered=true;X.globalAlpha=.52;}draw(wx===170?'ref-planter':'street-lamp'+[0,0,1,2,1][i],x,111,wx===170?24:11,wx===170?22:47);X.restore();}}
   else for(let j=0;j<3;j++){const wx=j*205-17,x=wx-camera*1.18;if(x< -55||x>215)continue;const biome=levels[i].biome,key=biome===3?'lantern':biome===4?'cactus':biome===7?'pine':'oak';X.save();if(Math.abs(x-(w.px-camera))<25)X.globalAlpha=.22;draw(key,x,112,key==='cactus'?20:biome===3?7:39,key==='cactus'?51:biome===3?35:65);X.restore();if(biome!==3)draw('grass',x+12,104,21,9)}
   if(covered&&w.play&&SET.contrast){X.save();X.translate(-camera,0);actor(w,t,true);X.restore();}
   ambientEffects(w,t,camera);finishingLights(w,camera,t);
@@ -614,6 +616,11 @@
   }
   X.restore();
  }
+ function marketCrate(id,x,bottom,size){
+  const left=x-size/2;
+  X.drawImage(ASSETS.crates,id%2*256+18,Math.floor(id/2)*256,220,103,left+size*.06,bottom-size,size*.88,size*.4);
+  X.drawImage(SPRITES.hiddenCrate,left,bottom-size*.67,size,size*.67);
+ }
  cMem=function(w,k,done){
   const pads=[{x:112,color:'#ff9dc5',symbol:'●'},{x:144,color:'#ffe699',symbol:'▲'},{x:176,color:'#8cdffa',symbol:'■'},{x:208,color:'#a2e79d',symbol:'◆'}];
   pads.forEach(p=>p.y=81);
@@ -653,9 +660,9 @@
     const revealed=i+start<pos||lit;
     if(revealed){
      const id=sequence[start+i];
-     X.drawImage(ASSETS.crates,id%2*256,Math.floor(id/2)*256,256,256,x-5.6,44,11.2,11.2);
-     X.fillStyle=pad.color;X.font='bold 3px monospace';X.fillText(pad.symbol,x,52.5);
-    }else X.drawImage(SPRITES.hiddenCrate,x-5,45,10,10);
+     marketCrate(id,x,55,11);
+     X.fillStyle='#071c36';X.font='bold 2.5px monospace';X.fillText(pad.symbol,x,52);
+    }else X.drawImage(SPRITES.hiddenCrate,x-5.5,47.63,11,7.37);
    }
    X.restore();
    if(w.lit>=0)sceneLabel(String(w.lit+1)+' '+pads[w.lit].symbol,pads[w.lit].x-camera,60,pads[w.lit].color);
@@ -676,11 +683,11 @@
    if(lit)rune(t,p.x,85,28,1);
    X.save();
    if(lit){X.shadowColor=p.color;X.shadowBlur=16;}
-   X.drawImage(ASSETS.crates,j%2*256,Math.floor(j/2)*256,256,256,p.x-11,67-lift,22,22);
+   marketCrate(j,p.x,89-lift,22);
    X.shadowBlur=0;
-   X.fillStyle=lit?'#fff':p.color;
-   X.font=SET.contrast?'bold 4.8px monospace':'bold 4px monospace';
-   X.textAlign='center';X.fillText((j+1)+' '+p.symbol,p.x,84-lift);X.restore();
+   X.fillStyle='#071c36';
+   X.font='bold 3.6px monospace';
+   X.textAlign='center';X.fillText((j+1)+' '+p.symbol,p.x,83.2-lift);X.restore();
   });
   w.tick=()=>{
    const index=currentPad();
@@ -700,7 +707,7 @@
  };
  const challenges=[
   '', 'Salte as quatro barreiras com J ou Pular. Avance para a direita.',
-  'Carregue três zonas em ordem. Acompanhe os círculos móveis.',
+  'Carregue três zonas em ordem. Acompanhe as plataformas móveis.',
   'Passe pelos portões de cima e de baixo. Pare no vermelho e cruze a linha de chegada.'
  ];
  function streetChallenge(w,done){
@@ -715,7 +722,7 @@
   w.ob=[];
   w.en=[];
 
-  let count=0,charge=0,clock=0,stopX=null,stopY=0,notice=0,light=0;
+  let count=0,charge=0,clock=0,stopX=null,stopY=0,notice=0,signalIndex=0;
   const colors=['#58ffbf','#ffdc65','#ff6579'];
   const signals=['AVANCE','FREIE','PARE'];
   const safeX=()=>count?marks[count-1]+5:32;
@@ -726,11 +733,11 @@
     w.objective='Barreiras • '+count+'/4';
     w.hint=count?'Segure J ou Pular na faixa dourada para superar a altura '+heights[count]+'.':'Avance e segure J ou Pular antes da barreira.';
    }else if(capture){
-    w.objective='Zonas • '+count+'/3 · '+Math.floor(charge*100/45)+'%';
-    w.hint=charge?'Acompanhe o círculo até completar a carga.':direction+' Zona '+(count+1)+' na faixa de '+(lanes[count]<85?'cima':'baixo')+'.';
+    w.objective='Zonas concluídas • '+count+'/3';
+    w.hint=charge?'Acompanhe a plataforma até completar a carga.':direction+' Zona '+(count+1)+' na faixa de '+(lanes[count]<85?'cima':'baixo')+'.';
    }else{
     w.objective='Percurso · '+clamp(Math.floor((w.px-32)/278*100),0,100)+'%';
-    w.hint=notice?'Voltou ao último portão. Espere o verde.':light===2?'Fique parado até o sinal abrir.':light===1?'Solte as setas agora!':count===2?'Cruze a chegada à direita.':count?'Passe pela abertura de baixo.':'Passe pela abertura de cima.';
+    w.hint=notice?'Voltou ao último portão. Espere o verde.':signalIndex===2?'Fique parado até o sinal abrir.':signalIndex===1?'Solte as setas agora!':count===2?'Cruze a chegada à direita.':count?'Passe pela abertura de baixo.':'Passe pela abertura de cima.';
    }
   }
   w.challenge={
@@ -777,9 +784,9 @@
    }else{
     const green=greenTime();
     clock=(clock+1)%(green+52);
-    light=clock<green?0:clock<green+20?1:2;
+    signalIndex=clock<green?0:clock<green+20?1:2;
     if(notice)notice--;
-    if(light===2){
+    if(signalIndex===2){
      if(stopX===null){stopX=w.px;stopY=w.py;}
      if(Math.hypot(w.px-stopX,w.py-stopY)>1){
       w.px=stopX=safeX();stopY=w.py;w.vx=w.vy=0;w.dash=0;notice=32;
@@ -787,7 +794,7 @@
     }else{
      stopX=null;
      if(w.px>=target){
-      if(crossed||count===2||Math.abs(w.py-lanes[count])<=6){clock=0;light=0;pass();}
+      if(crossed||count===2||Math.abs(w.py-lanes[count])<=6){clock=0;signalIndex=0;pass();}
       else {w.px=target-1;w.vx=0;w.dash=0;}
      }
     }
@@ -801,18 +808,17 @@
     const active=j===count, color=j<count?colors[0]:active?'#ffb344':'#a3bdd2';
     if(capture){
      const y=lanes[j];x=center(j);
-     if(active){
-      rune(SET.reduced?0:motion,x,y,24,.55);
-
-     }
-     X.drawImage(ASSETS.seal,x-12,y-6,24,12);
+     X.save();
+     if(j>count)X.globalAlpha=.62;
+     if(active)light(X,x,y,15,'#55ddff',.26+.08*Math.sin(motion*.12));
+     X.drawImage(SPRITES.streetPad,x-12,y-6,24,12);
      if(active&&charge){
-      X.beginPath();X.ellipse(x,y,11,5,0,-Math.PI/2,-Math.PI/2+Math.PI*2*charge/45);
-      X.strokeStyle='#ffeca2';X.lineWidth=.65;X.stroke();
+      X.beginPath();X.ellipse(x,y-.4,10.7,4.6,0,-Math.PI/2,-Math.PI/2+Math.PI*2*charge/45);
+      X.strokeStyle='#ffb02e';X.lineWidth=.65;X.stroke();
      }
-     X.drawImage(SPRITES.slot,x-3.8,y-4,7.6,7.6);
-     X.font='bold 4px monospace';X.textAlign='center';X.fillStyle=j<count?'#83ffc8':active?'#ffdc77':'#bcd6e8';
-     X.fillText(j<count?'✓':String(j+1),x,y+1.2);
+     X.font='bold 5px monospace';X.textAlign='center';X.fillStyle=j<count?'#83ffc8':active?'#fff':'#bcd6e8';
+     X.fillText(j<count?'✓':String(j+1),x,y+1);
+     X.restore();
     }else{
      if(jump&&j>=count){
       const h=heights[j];
@@ -844,20 +850,23 @@
    X.restore();
   };
   w.challengeLabel=camera=>{
-   if(capture)return;
+   if(capture){
+    if(charge>0&&count<3)sceneLabel('ZONA '+(count+1)+' · '+Math.floor(charge*100/45)+'%',center(count)-camera,lanes[count]-30,'#96faff');
+    return;
+   }
    if(!jump){
     const g=greenTime(),mid=widthOf(X)/2;
     X.save();X.drawImage(ASSETS.signal,mid-17.5,23,35,15);
-    const cx=mid+(light-1)*9,cy=30.5;
+    const cx=mid+(signalIndex-1)*9,cy=30.5;
     const lens=X.createRadialGradient(cx-1,cy-1,0,cx,cy,3.4);
-    lens.addColorStop(0,'#fff');lens.addColorStop(.45,colors[light]);lens.addColorStop(1,colors[light]+'99');
+    lens.addColorStop(0,'#fff');lens.addColorStop(.45,colors[signalIndex]);lens.addColorStop(1,colors[signalIndex]+'99');
     X.fillStyle=lens;X.beginPath();X.arc(cx,cy,3.4,0,Math.PI*2);X.fill();
-    const remaining=light===0?1-clock/g:light===1?1-(clock-g)/20:1-(clock-g-20)/32;
+    const remaining=signalIndex===0?1-clock/g:signalIndex===1?1-(clock-g)/20:1-(clock-g-20)/32;
     X.beginPath();X.arc(cx,cy,3.85,-Math.PI/2,Math.PI*2*remaining-Math.PI/2);
-    X.strokeStyle=colors[light];X.lineWidth=.42;X.stroke();
+    X.strokeStyle=colors[signalIndex];X.lineWidth=.42;X.stroke();
     X.restore();
     const route=count===2?'CHEGADA →':count?'↓ BAIXO':'↑ CIMA';
-    sceneLabel(signals[light]+' · '+route,mid,43,colors[light]);
+    sceneLabel(signals[signalIndex]+' · '+route,mid,43,colors[signalIndex]);
    }else sceneLabel('↑ PULE',marks[count]-camera,50,'#ffc259');
   };
   update();
@@ -870,18 +879,31 @@
    if(w.i!==0||w.px>63)w.en.forEach(o=>{if(o.combat)bossTick(w,o)});w.memoryState?.advance()};return w;
  };
  function bind(source,im){globalThis.SENAC_BIND_SPRITE(source,im,{x:0,y:0,w:im.width,h:im.height})}
- const movementFrames=[];
+ const movementFrames=[],depthFrames=[];
+ function motionRow(sheet,row,cuts,depth=false){
+  return cuts.slice(0,-1).map((left,col)=>{
+   const sprite=extract(sheet,{x:left,y:row*256,w:cuts[col+1]-left,h:256});
+   const out=canvas(256,320),g=out.getContext('2d');
+   const scale=288/256, width=sprite.width*scale,height=sprite.height*scale;
+   const x=(256-width)/2,y=318-height;
+   // Alternate the leading foot without reversing the lettering on the shirt.
+   if(depth&&col%3===1){
+    g.translate(256,0);g.scale(-1,1);
+    g.drawImage(sprite,x,y,width,height);
+    if(col===1){
+     g.setTransform(1,0,0,1,0,0);
+     g.drawImage(sprite,sprite.width/2-25,86,50,32,128-25*scale,y+86*scale,50*scale,32*scale);
+    }
+   }else g.drawImage(sprite,x,y,width,height);
+   return out;
+  });
+ }
  function prepare(){
-  const cuts=[0,315,535,808,1026,1270,1536];
   for(let row=0;row<4;row++){
-   movementFrames[row]=cuts.slice(0,-1).map((left,col)=>{
-    const sprite=extract(ASSETS.motionSheet,{x:left,y:row*256,w:cuts[col+1]-left,h:256});
-    const out=canvas(256,320),g=out.getContext('2d');
-    const scale=288/256;
-    g.drawImage(sprite,(256-sprite.width*scale)/2,318-sprite.height*scale,sprite.width*scale,sprite.height*scale);
-    return out;
-   });
+   movementFrames[row]=motionRow(ASSETS.motionSheet,row,[0,315,535,808,1026,1270,1536]);
+   depthFrames[row]=motionRow(ASSETS.depthSheet,row,[0,285,525,765,1005,1250,1536],true);
   }
+  SPRITES.streetPad=whole('streetPad',360,144);
   SPRITES.plaque=extract(ASSETS.challengeUI,{x:5,y:110,w:1245,h:390},480,144);
   SPRITES.slot=extract(ASSETS.challengeUI,{x:15,y:630,w:530,h:510},128,128);
   SPRITES.hiddenCrate=extract(ASSETS.challengeUI,{x:570,y:630,w:680,h:520},128,128);
