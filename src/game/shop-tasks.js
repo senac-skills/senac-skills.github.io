@@ -16,37 +16,6 @@ const shopTasks = {
   18: ['Usar leitor do caixa',121,'scanner','Dois pacotes passaram pelo caixa, mas só um aparece no visor.',['Cobrar apenas um','Ler o segundo código'],1]
 };
 
-const stationSheets=new Map();
-function stationArt(kind){
-  if(stationSheets.has(kind))return stationSheets.get(kind);
-  const sheet=document.createElement('canvas');sheet.width=96;sheet.height=16;
-  const g=sheet.getContext('2d');
-  for(let f=0;f<4;f++){
-    const rect=(x,y,w,h,color)=>{g.fillStyle=color;g.fillRect(f*24+x,y,w,h)};
-    const dark='#233246', metal='#8196a2',light='#bef2d6',amber='#ffae47';
-    rect(1,13,22,3,dark);rect(2,13,20,1,metal);
-    if(kind==='belt'){
-      rect(0,8,24,5,dark);rect(1,9,22,2,metal);
-      for(let x=f;x<23;x+=5)rect(x,10,2,1,light);
-      rect(3+3*f,4,5,4,amber);rect(4+3*f,3,3,1,'#c88742');
-    }else if(kind==='perfume'){
-      for(const x of [4,11,17]){rect(x,6,4,7,'#cf8cae');rect(x+1,4,2,2,amber);rect(x+1,8,2,3,'#ffe6cd')}
-      rect(4+(f%3)*6,7,1,2,'#fff');
-    }else if(kind==='scale'){
-      rect(1,9,11,2,dark);rect(3,6,7,3,'#d4a762');rect(5,5,4,1,'#e4c27f');rect(5,11,3,2,metal);
-      rect(16,4,2,9,metal);rect(12,1,11,5,dark);rect(14,3,3+f,1,light);
-    }else if(kind==='cooler'){
-      rect(5,0,14,13,dark);rect(7,2,10,9,'#749fb3');rect(8,6,8,1,light);
-      rect(8+f,3,1,3,'#e6ffff');rect(10,8,3,3,amber);
-    }else{
-      rect(4,2,16,9,dark);rect(6,4,12,5,kind==='scanner'?'#603d47':'#316478');
-      rect(7,kind==='scanner'?4+f:5,9,1,kind==='scanner'?'#ff926e':light);
-      rect(10,11,4,2,metal);
-    }
-  }
-  stationSheets.set(kind,sheet);return sheet;
-}
-
 function shopStatus(w){
   const pending=w.doors.filter(d=>!w.completedShops.has(d.row));
   w.objective='Tarefas das lojas · '+w.completedShops.size+'/'+w.doors.length;
@@ -63,8 +32,8 @@ function openShopTask(w){
   dialog.innerHTML='<h2></h2><p></p><div></div><p role="status"></p><button class="btn alt">Voltar à loja</button>';
   const [title,question,choices,feedback,close]=dialog.children;
   title.textContent=name+' · '+task[0];close.onclick=leave;
-  const preview=document.createElement('canvas');preview.width=56;preview.height=16;
-  preview.style.cssText='display:block;width:168px;height:48px;image-rendering:pixelated;margin:.6rem auto';
+  const preview=document.createElement('canvas');preview.width=200;preview.height=72;
+  preview.style.cssText='display:block;width:200px;height:72px;image-rendering:pixelated;margin:.6rem auto';
   preview.setAttribute('aria-hidden','true');question.after(preview);
   const context=preview.getContext('2d');let animation;
   function showResult(done,firstSort=false){
@@ -72,7 +41,7 @@ function openShopTask(w){
     const start=performance.now();
     function paint(now){
       const progress=done?(SET.reduced?1:Math.min(1,(now-start)/650)):0;
-      drawTaskResult(context,row,done,progress,firstSort);
+      stationPreview(context,row,done,progress,firstSort);
       if(done&&progress<1&&dialog.isConnected)animation=requestAnimationFrame(paint);
     }
     paint(start);
@@ -87,7 +56,7 @@ function openShopTask(w){
         showResult(true,!!next);
         if(next){feedback.textContent='Lata encaminhada para metal.';ask(...next);return}
         w.completedShops.add(row);shopStatus(w);saveStage(w);choices.replaceChildren();
-        feedback.textContent='Tarefa concluída! Você já pode sair da loja.';citySound('collect');close.focus();
+        feedback.textContent=(row===1?'Balança: 5 kg. ':row===18?'Dois produtos registrados. ':'')+'Tarefa concluída! Você já pode sair da loja.';citySound('collect');close.focus();
       };choices.append(b);
     });
   }

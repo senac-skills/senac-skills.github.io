@@ -37,6 +37,7 @@
  objects.forEach(key=>manifest[key]='assets/modular/'+key+'.png');
  // Storefronts from the left edge of each street up to its main landmark.
  manifest.districts='assets/modular/districts.png';
+ manifest.shopPeople='assets/sprites/shop-people.png';
  manifest.shopRooms='assets/modular/shop-rooms.png';
  manifest.interiors='assets/modular/interiors.png';
  const firstShops=[
@@ -127,35 +128,8 @@
   X.save();X.scale(zoom,zoom);X.translate(-clamp(h.px-span/(2*zoom),0,160-span/zoom),-clamp(h.py-visibleH*.68,0,100-visibleH));
   X.imageSmoothingEnabled=false;
   X.drawImage(sheet,(tile%4)*sw,Math.floor(tile/4)*sh,sw,sh,0,0,160,100);
-  X.drawImage(ASSETS.interiors,145,181,30,17,73,92,14,8);
-  const row=h.door.row,task=shopTasks[row],sx=task[1],sy=73;
-  const [rear,front]=roomDisplays[row],other=sx<80?133:26;
-  function display(key,x,y,width,height){
-   shadow(x,y,width*.86,.32);
-   if(SPRITES[key])draw(key,x,y,width,height);
-   else X.drawImage(roomSprite(key),x-width/2,y-height,width,height);
-  }
-  display(rear,other,52,24,20);
-  const routine=SET.reduced?0:Math.floor(((h.ticks||0)+row*11)/19)%4;
-  const nx=sx+(sx<80?14:-14);
-  shadow(nx,63,9,.32);X.drawImage(roomSprite('npc',row,routine),nx-7,45,15,18);
-  if(row===2||row===18){
-   X.save();X.fillStyle=row===2?'#a9eafe':'#ffb455';
-   for(let band=0;band<3;band++){X.globalAlpha=.12-band*.027;X.fillRect(sx-7-band*2,sy+band*2,14+band*4,2)}
-   X.restore();
-  }
-  shadow(sx,sy,17,.36);
-  X.drawImage(stationArt(task[2]),(Math.floor((h.ticks||0)/9)%4)*24,0,24,16,sx-9,sy-12,18,12);
-  if([1,13,18].includes(row)){
-   X.save();X.translate(sx-8,sy-13);X.scale(.30,.30);
-   drawTaskResult(X,row,w.completedShops.has(row),w.completedShops.has(row)?1:0,true);X.restore();
-  }
-  const beat=h.mv&&!SET.reduced?Math.sin(h.stride*Math.PI/2)*1.1:0;
-  for(const sign of [-1,1]){
-   X.fillStyle='#172940';X.fillRect(h.px+sign*1.6-1,h.py-3+beat*sign,2.6,4);
-   X.fillStyle='#ffe6a1';X.fillRect(h.px+sign*1.6-.7,h.py-3+beat*sign,1.9,2.9);
-  }
-  display(front,other+(other<80?-8:8),99,27,21);
+  const task=shopTasks[h.door.row],sx=task[1],sy=73;
+  actor(h,h.ticks||0);
   X.restore();
   doorPrompt(w,0);
   const atStation=stationNearby(h),button=w.doorButton;
@@ -501,7 +475,7 @@
   const landing=(w.visual?.land??w.landTicks??0)/6;
   const action=SET.reduced?(moving?'walk':'idle'):dash?'dash':w.interactTicks&&!moving?'interact':mode==='jump'?'jump':mode==='sprint'?'run':mode==='crouch'?(moving?'walk':'idle'):mode;
   const frame=dash?3:mode==='jump'?(w.vz>0?2:1):moving?1+Math.floor(phase%4):0;
-  if(!outlineOnly&&!SET.reduced&&dash){
+  if(!w.door&&!outlineOnly&&!SET.reduced&&dash){
    X.save();X.lineWidth=.35;X.strokeStyle='#a1e8ff';
    for(let j=0;j<3;j++){
     const behind=4+j*3;
@@ -511,7 +485,7 @@
    }
    X.restore();
   }
-  if(!outlineOnly&&!SET.reduced&&landing>.05){
+  if(!w.door&&!outlineOnly&&!SET.reduced&&landing>.05){
    X.save();X.fillStyle='#e6caa0';X.globalAlpha=landing*.38;
    for(const direction of [-1,1])for(let j=0;j<3;j++)X.fillRect(x+direction*(3+(1-landing)*7+j*1.8),y-j*.7,.72,.52);
    X.restore();
@@ -524,7 +498,7 @@
   const contact=moving&&!SET.reduced?Math.sin(2*Math.PI*phase)*weight*(w.stepLength||WALK_STEP)/(4*Math.PI):0;
   X.translate(x-contact*(w.gaitX||0),y-z-contact*(w.gaitY||0));
   if(side&&w.dir<0)X.scale(-1,1);
-  const width=HERO_WIDTH*1.38,height=HERO_HEIGHT*1.38;
+  const width=HERO_WIDTH,height=HERO_HEIGHT;
   if(outlineOnly){heroOutlines.delete(im);X.globalAlpha=.96;X.drawImage(heroOutline(im),-width/2-.5,-height-.5,width+1,height+1);}
   else {
    X.imageSmoothingEnabled=false;X.imageSmoothingQuality='high';
@@ -565,7 +539,7 @@
  }
  function district(i,camera,t,ctx=X){
   ctx.save();ctx.imageSmoothingEnabled=false;
-  ctx.drawImage(ASSETS.districts,0,i*400,WIDTH*4,400,-Math.round(camera),0,WIDTH,100);
+  ctx.drawImage(ASSETS.districts,0,i*400,WIDTH*4,400,-camera,0,WIDTH,100);
   ctx.restore();
  }
  drawScene=function(w,t){
@@ -927,6 +901,13 @@
  };
  function bind(source,im){globalThis.SENAC_BIND_SPRITE(source,im,{x:0,y:0,w:im.width,h:im.height})}
  function prepare(){
+  const peopleSheet=ASSETS.shopPeople,cols=[0,117,231,356,480],bands=[0,130,273,377,480];
+  const cropRoomArt=(x,y,w,h)=>extract(peopleSheet,{x:x*peopleSheet.width/480,y:y*peopleSheet.height/480,w:w*peopleSheet.width/480,h:h*peopleSheet.height/480});
+  roomArtKeys.forEach((key,i)=>{
+   const c=i%4,r=Math.floor(i/4);
+   roomArtwork[key]=cropRoomArt(cols[c],bands[r],cols[c+1]-cols[c],bands[r+1]-bands[r]);
+  });
+  roomArtwork.can=cropRoomArt(391,316,23,17);
   SPRITES.streetPad=whole('streetPad',360,144);
   SPRITES.plaque=extract(ASSETS.challengeUI,{x:5,y:110,w:1245,h:390},480,144);
   SPRITES.slot=extract(ASSETS.challengeUI,{x:15,y:630,w:530,h:510},128,128);

@@ -323,8 +323,18 @@ function introScreen(screen,back){
   document.body.dataset.intro=screen;
   $('#hm').hidden=true;
 }
-function splash(){introScreen('opening',null);S.ph=-1;S.mode='';const sv=loadGame();
 const titleWord=(word,offset)=>`<span class="title-word" aria-hidden="true">${Array.from(word,(letter,i)=>`<span class="title-letter" style="--letter-index:${offset+i}">${letter}</span>`).join('')}</span>`;
+function introHeading(label){
+  let offset=0;
+  const words=label.split(' ').map(word=>{
+    const markup=titleWord(word,offset);
+    offset+=Array.from(word).length;
+    return markup;
+  });
+  return `<h1 class="intro-wave" aria-label="${label}">${words.join(' ')}</h1>`;
+}
+function splash(){introScreen('opening',null);S.ph=-1;S.mode='';const sv=loadGame();
+
 app.innerHTML=`<section class="intro-copy opening-copy"><div class="intro-brand"><img src="assets/branding/senac-cover.png" alt="Senac"></div><h1 class="opening-title" aria-label="SENAC SKILLS">${titleWord('SENAC',0)}${titleWord('SKILLS',5)}</h1><p>Explore o bairro, teste seus conhecimentos e descubra seu jeito de agir.</p><div class="opening-actions">
 <button class="intro-button primary" id="sNew">Iniciar novo jogo</button>
 <button class="intro-button" id="sCont" ${sv?'':'disabled'}>Continuar jogo${sv?` <small>${sv.progress===P.length?'Bairro explorado':esc(P[sv.ph].n)} · ${sv.progress??sv.ph}/${P.length} concluídas</small>`:''}</button>
@@ -345,10 +355,10 @@ bindVolume('volume');
 for(const [id,key] of [['contrast','contrast'],['calm','calm']]){const button=$('#'+id);button.setAttribute('aria-pressed',SET[key]);button.onclick=()=>{SET[key]=!SET[key];saveSettings();button.setAttribute('aria-pressed',SET[key])}};
 $('#clr').onclick=()=>confirmSaveChange('Apagar progresso',()=>{clearSave();$('#clrMsg').textContent='Não há uma jornada salva.'})}
 function title(){introScreen('welcome',splash);S.ph=-1;S.mode='';
-app.innerHTML=`<section class="intro-copy"><h1>Como podemos chamar você?</h1><form id="welcome-form"><label for="nm">Seu nome</label><input id="nm" maxlength="14" autocomplete="off" aria-describedby="er"><p id="er" role="alert"></p><button class="intro-button primary" id="go">Escolher personagem</button></form></section>`;
+app.innerHTML=`<section class="intro-copy">${introHeading('Como podemos chamar você?')}<form id="welcome-form"><label for="nm">Seu nome</label><input id="nm" maxlength="14" autocomplete="off" aria-describedby="er"><p id="er" role="alert"></p><button class="intro-button primary" id="go">Escolher personagem</button></form></section>`;
 const name=$('#nm');$('#welcome-form').onsubmit=e=>{e.preventDefault();const value=name.value.trim();if(!value){$('#er').textContent=say('noname');name.setAttribute('aria-invalid','true');name.focus();return}S.nome=esc(value);pickChar()};name.focus({preventScroll:true})}
 function pickChar(){introScreen('heroes',title);
-app.innerHTML=`<section class="hero-select"><header><h1>Escolha seu personagem</h1></header><div class="hero-scroll-controls"><button class="intro-button" id="hero-prev" aria-label="Personagem anterior">←</button><p id="hero-position" role="status" aria-live="polite"></p><button class="intro-button" id="hero-next" aria-label="Próximo personagem">→</button></div><div class="chars hero-carousel" role="group" aria-label="Personagens" aria-describedby="hero-scroll-help">${CH.map((c,i)=>`<button class="ch" aria-pressed="${i===S.ch}"><div class="hero-portrait"><canvas width="256" height="384" aria-hidden="true"></canvas></div><span><b>${c.n}</b></span></button>`).join('')}</div><div class="hero-dots" aria-hidden="true">${CH.map(()=>'<i></i>').join('')}</div><p id="hero-scroll-help">Use as setas, a roda do mouse ou deslize para ver os personagens.</p><button class="intro-button primary" id="ok">Confirmar personagem</button></section>`;
+app.innerHTML=`<section class="hero-select"><header>${introHeading('Escolha seu personagem')}</header><div class="hero-scroll-controls"><button class="intro-button" id="hero-prev" aria-label="Personagem anterior">←</button><p id="hero-position" role="status" aria-live="polite"></p><button class="intro-button" id="hero-next" aria-label="Próximo personagem">→</button></div><div class="chars hero-carousel" role="group" aria-label="Personagens" aria-describedby="hero-scroll-help">${CH.map((c,i)=>`<button class="ch" aria-pressed="${i===S.ch}"><div class="hero-portrait"><canvas width="256" height="384" aria-hidden="true"></canvas></div><span><b>${c.n}</b></span></button>`).join('')}</div><div class="hero-dots" aria-hidden="true">${CH.map(()=>'<i></i>').join('')}</div><p id="hero-scroll-help">Use as setas, a roda do mouse ou deslize para ver os personagens.</p><button class="intro-button primary" id="ok">Confirmar personagem</button></section>`;
 const buttons=[...app.querySelectorAll('.ch')];
 const rail=$('.hero-carousel');
 const updateHeroDepth=()=>{
@@ -410,7 +420,7 @@ centerHero(false);
 $('#ok').onclick=menu}
 function menu(){introScreen('modes',pickChar);S.mode='Menu';S.ph=-1;
 const mode=(id,title,copy,world,camera)=>`<button class="mode-choice" id="${id}"><canvas class="mode-art" width="960" height="600" data-world="${world}" data-camera="${camera}" aria-hidden="true"></canvas><span class="mode-copy"><b>${title}</b><small>${copy}</small></span><span class="mode-arrow" aria-hidden="true">→</span></button>`;
-app.innerHTML=`<section class="mode-select"><header><h1>Como você quer jogar?</h1><button class="intro-link" id="m4">Trocar personagem</button></header><div class="mode-grid">${mode('m1','Exploração','Controle seu personagem e descubra os cinco lugares do bairro.',0,46)}${mode('m2','Descubra o seu perfil','Oito situações para descobrir como você prefere agir.',4,93)}${mode('m3','Quiz Skills','Dez situações com gabarito, explicações e revisão dos erros.',1,35)}</div></section>`;
+app.innerHTML=`<section class="mode-select"><header>${introHeading('Como você quer jogar?')}<button class="intro-link" id="m4">Trocar personagem</button></header><div class="mode-grid">${mode('m1','Exploração','Controle seu personagem e descubra os cinco lugares do bairro.',0,46)}${mode('m2','Descubra o seu perfil','Oito situações para descobrir como você prefere agir.',4,93)}${mode('m3','Quiz Skills','Dez situações com gabarito, explicações e revisão dos erros.',1,35)}</div></section>`;
 $('#m1').onclick=journey;$('#m2').onclick=quick;$('#m3').onclick=train;$('#m4').onclick=pickChar}
 /* ---------- Jornada ---------- */
 const P=[

@@ -15,18 +15,20 @@
     const width=Math.round(innerWidth*density),height=Math.round(innerHeight*density);
     if(canvas.width!==width)canvas.width=width;
     if(canvas.height!==height)canvas.height=height;
-    const scale=height/ARENA_HEIGHT,span=width/scale;
-    ctx.setTransform(scale,0,0,scale,0,0);
+    const worldWidth=SENAC_MODULAR_DEBUG.width;
+    const scale=Math.max(height/ARENA_HEIGHT,width/worldWidth),span=width/scale;
+    const fitCamera=x=>clamp(x,0,Math.max(0,worldWidth-span));
+    ctx.setTransform(scale,0,0,scale,0,Math.round((height-ARENA_HEIGHT*scale)/2));
     ctx.imageSmoothingEnabled=false;
     if (screen === 'journey' || screen === 'training' || screen === 'quick') {
       const world = screen === 'training' ? 1 : screen === 'quick' ? 4 : clamp(S.ph, 0, P.length - 1);
       const camera = [27, 8, 8, 8, 94][world];
-      SENAC_MODULAR_DEBUG.render(world, camera + Math.sin(time * .32) * 3, time * 20, ctx);
+      SENAC_MODULAR_DEBUG.render(world, fitCamera(camera + Math.sin(time * .32) * 3), time * 20, ctx);
       return;
     }
     const opening = screen === 'opening';
     const facadeX=SENAC_MODULAR_DEBUG.landmarkCenter(1), anchor=span<110?.54:.74;
-    const camera = facadeX-span*anchor + (opening ? 0 : Math.sin(time * .19) * 2);
+    const camera = fitCamera(facadeX-span*anchor + (opening ? 0 : Math.sin(time * .19) * 2));
     SENAC_MODULAR_DEBUG.render(1, camera, time * (opening ? 30 : 20), ctx, opening);
     if (screen === 'opening' || screen === 'welcome') {
       ctx.save();

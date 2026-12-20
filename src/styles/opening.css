@@ -128,7 +128,9 @@ body[data-intro] .opening-title {
   --title-ink: #ffc17e;
   animation-delay: .16s;
 }
-.opening-title .title-letter {
+.intro-wave { --title-ink: #fff5df; }
+.intro-wave > .title-word { display: inline-block; white-space: nowrap; }
+:is(.opening-title, .intro-wave) .title-letter {
   display: inline-block;
   width: auto;
   transform-origin: center bottom;
@@ -157,7 +159,7 @@ body[data-intro="opening"]:not(.reduced-vfx) .opening-actions .primary {
   0%, 24%, 100% { filter: brightness(1); }
   11% { filter: brightness(1.15) drop-shadow(0 0 9px #ffa75965); }
 }
-body.reduced-vfx .opening-title :is(.title-word, .title-letter) { animation: none; }
+body.reduced-vfx :is(.opening-title, .intro-wave) :is(.title-word, .title-letter) { animation: none; }
 
 .opening-actions {
   max-width: 350px;
@@ -521,3 +523,7 @@ body[data-intro="opening"] #sCont.primary small { color:#49341f; }
 
 body:is([data-intro="heroes"],[data-intro="journey"]) #app { grid-template-columns:minmax(0,1fr); }
 .hero-select { min-width:0; }
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.opening-title, .intro-wave) :is(.title-word, .title-letter) { animation: none; }
+}
