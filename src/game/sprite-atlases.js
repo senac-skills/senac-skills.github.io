@@ -51,22 +51,24 @@
     const pose=document.createElement('canvas');pose.width=256;pose.height=320;
     const out=pose.getContext('2d');out.imageSmoothingEnabled=false;
     out.drawImage(cell,left,top,width,height,Math.round((256-width*scale)/2),318-Math.round(height*scale),Math.round(width*scale),Math.round(height*scale));
-    // Build depth steps from one grounded silhouette so the waist and stance
-    // stay registered across all four frames. Shorten only the lifted shin.
-    if(view!=='s'&&f>=1&&f<=4){
-      const standing=frames.get([id,view,0].join('/'));
-      out.clearRect(0,0,256,320);
-      out.drawImage(standing,0,0);
-      if(f===1||f===3){
-        const knee=249,sole=318,lift=7;
-        const legX=f===1?0:128;
-        out.clearRect(legX,knee,128,320-knee);
-        out.drawImage(standing,legX,knee,128,sole-knee,legX,knee,128,sole-knee-lift);
-      }
-    }
     frames.set([id,view,f].join('/'),pose);
    }
   }));
+  const walk=new Image();
+  walk.src='assets/sprites/illustrated-walk.png';
+  await walk.decode();
+  ['belena','miscovicz'].forEach((id,hero)=>{
+   const character=CH.find(entry=>entry.id===id);
+   if(!character)return;
+   character.walkFrames={};
+   ['f','s','b'].forEach((view,direction)=>{
+    character.walkFrames[view]=Array.from({length:4},(_,frame)=>{
+     const pose=document.createElement('canvas');pose.width=256;pose.height=320;
+     pose.getContext('2d').drawImage(walk,frame*256,(hero*3+direction)*320,256,320,0,0,256,320);
+     return pose;
+    });
+   });
+  });
   return true;
  })();
  const sidePortrait=$('#sh');if(sidePortrait){sidePortrait.width=144;sidePortrait.height=216;const sideContext=sidePortrait.getContext('2d');sideContext.setTransform(12,0,0,12,0,0);sideContext.imageSmoothingEnabled=false}

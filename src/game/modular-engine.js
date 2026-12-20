@@ -63,10 +63,7 @@
  manifest.shopPeople='assets/sprites/shop-people.png';
  manifest.shopFurnishings='assets/modular/shop-furnishings.png';
  const roomRows=[0,1,2,4,5,9,10,11,13,14,15,16,17,18];
- roomRows.forEach((row,tile)=>{
-  for(const part of ['wall','display','floor'])
-   manifest['room-'+row+'-'+part]='assets/modular/room-layers/'+tile+'-'+part+'.png';
- });
+ manifest.illustratedShops='assets/modular/illustrated-shops.png';
  manifest.interiors='assets/modular/interiors.png';
  const firstShops=[
   ['macliv','toni'],
@@ -153,13 +150,9 @@
   const margin=Math.max(0,(span-roomWidth)/2);
   X.save();X.fillStyle='#14202b';X.fillRect(0,0,span,100);X.translate(margin-cameraX,0);
   X.imageSmoothingEnabled=false;
-  const wall=ASSETS['room-'+row+'-wall'],display=ASSETS['room-'+row+'-display'],floor=ASSETS['room-'+row+'-floor'];
-  // The wall and floor share a one-texel edge so fractional camera positions meet cleanly.
-  const unitY=100/(wall.height+floor.height-1),unitX=roomWidth/wall.width;
-  const left=Math.round(wall.width*.16),top=wall.height-display.height;
-  X.drawImage(wall,0,0,roomWidth,wall.height*unitY);
-  X.drawImage(display,left*unitX,top*unitY,display.width*unitX,display.height*unitY);
-  X.drawImage(floor,0,(wall.height-1)*unitY,roomWidth,floor.height*unitY);
+  const rooms=ASSETS.illustratedShops,tile=roomRows.indexOf(row);
+  const sw=rooms.width/4,sh=rooms.height/4;
+  X.drawImage(rooms,(tile%4)*sw+2,Math.floor(tile/4)*sh+2,sw-4,sh-4,0,0,roomWidth,100);
   const task=shopTasks[row],sx=task[1],sy=73;
   const atlas=ASSETS.shopFurnishings,strip=roomRows.indexOf(row)*64;
   X.drawImage(atlas,14,strip+46,70,14,80*scaleX-10,91,20,4);
@@ -550,10 +543,11 @@
   X.save();
   if(w.inv>0&&w.inv<=36&&!SET.reduced&&((t>>2)&1))X.globalAlpha=.45;
   const pose=mode==='crouch'?5:dash?2:mode==='jump'?3:moving?1+Math.floor(phase)%4:0;
-  const im=chFrame(CH[w.ch],w.vw||'f',pose,0);
-  // Hold the supporting foot through the middle of each distance-driven pose.
-  const contact=moving&&!SET.reduced?Math.sin(2*Math.PI*phase)*weight*(w.stepLength||WALK_STEP)/(4*Math.PI):0;
-  X.translate(x-contact*(w.gaitX||0),y-z-contact*(w.gaitY||0));
+  const walkFrames=CH[w.ch].walkFrames?.[w.vw||'f'];
+  const im=mode==='walk'&&walkFrames?walkFrames[Math.floor(phase)%walkFrames.length]:chFrame(CH[w.ch],w.vw||'f',pose,0);
+  const walkCycle=phase*Math.PI/2;
+  const rise=moving&&!SET.reduced?Math.abs(Math.sin(walkCycle))*.37*weight:0;
+  X.translate(x,y-z-rise);
   if(side&&w.dir<0)X.scale(-1,1);
   const width=HERO_WIDTH,height=HERO_HEIGHT;
   if(outlineOnly){heroOutlines.delete(im);X.globalAlpha=.96;X.drawImage(heroOutline(im),-width/2-.5,-height-.5,width+1,height+1);}
