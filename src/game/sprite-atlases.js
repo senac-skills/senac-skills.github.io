@@ -33,10 +33,10 @@
  };
  globalThis.SENAC_HERO_ART_READY=(async()=>{
   const sheet=new Image();sheet.src='assets/sprites/belena-miscovicz.png';await sheet.decode();
-  ['belena','miscovicz'].forEach((id,hero)=>['f','s','b','motion'].forEach((view,direction)=>{
+  ['belena','miscovicz'].forEach((id,hero)=>['f','s','b'].forEach((view,direction)=>{
    for(let f=0;f<6;f++){
     const cell=document.createElement('canvas');cell.width=256;cell.height=320;
-    cell.getContext('2d').drawImage(sheet,f*256,(hero*4+direction)*320,256,320,0,0,256,320);
+    cell.getContext('2d').drawImage(sheet,f*256,(hero*3+direction)*320,256,320,0,0,256,320);
     frames.set([id,view,f].join('/'),cell);
    }
   }));

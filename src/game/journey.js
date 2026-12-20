@@ -26,7 +26,6 @@ addEventListener('keydown', unlockCitySound);
 
 // Only the current stop owns a checkpoint. A practice run cannot overwrite it.
 function saveStage(w) {
-  if(w.tour){S.stageResume={world:true,x:w.px,y:w.py};saveGame();return}
   if (S.mode !== 'Jornada' || w.i !== (S.progress || 0)) return;
   S.stageResume = {i:w.i, x:w.px, y:w.py, hp:w.hp, checkpoint:w.checkpoint,
     items:w.items?.map(p=>p.g), challenge:w.challenge?.snapshot(),
@@ -78,7 +77,45 @@ function paintFacades(root=app) {
   });
 }
 
-function mapScreen(i){phaseScreen(i,true,true)}
+function mapScreen(i) {
+  clr();nav(menu);S.mode='Jornada';S.ph=i;
+  const progress=S.progress??i;
+  document.body.classList.remove('playing','splash');
+  document.body.dataset.intro='journey';
+  saveGame();hud(null);
+  app.innerHTML=`<section class="city-map">
+    <header><div><h1>Explorar o bairro</h1><p>${progress===P.length?'Bairro explorado! Escolha um lugar para jogar novamente.':'Escolha uma fase para ver o objetivo.'}</p></div><p class="city-progress"><strong>${progress}/${P.length}</strong> fases exploradas</p></header>
+    <div class="street-window"><ol class="neighborhood-street">${P.map((p,j)=>`<li class="street-lot ${j<progress?'complete':''}">
+      <button type="button" data-phase="${j}" aria-pressed="${j===i}" ${j===progress?'aria-current="step"':''}>
+        <span class="street-view" aria-hidden="true"></span>
+        <span class="street-route" aria-hidden="true"><span class="street-marker">${j>progress?'🔒︎':j<progress?'✓':''}</span></span>
+        <span class="street-card">
+          <img src="assets/modular/journey-stop-${j+1}.png" alt="" width="128" height="128">
+          <span class="street-card-copy"><b>${esc(p.n)}</b><small>${j<progress?'Explorada':j===progress?'Próxima parada':'Bloqueada'}</small></span>
+        </span>
+      </button></li>`).join('')}</ol></div>
+    <div class="street-detail"><div aria-live="polite"><h2></h2><p></p></div><button class="btn" id="go"></button></div>
+    <footer><label>Personagem <select id="city-hero">${CH.map((hero,j)=>`<option value="${j}" ${S.ch===j?'selected':''}>${esc(hero.n)}</option>`).join('')}</select></label><button id="ranking" class="btn sm">Ranking da turma</button></footer>
+  </section>`;
+  $("#ranking").onclick=openRanking;
+  const stops = [...app.querySelectorAll('[data-phase]')];
+  function selectStop(j) {
+    i = j;
+    stops.forEach((stop,n)=>stop.setAttribute('aria-pressed',n===i));
+    $('.street-detail h2').textContent = P[i].n;
+    $('.street-detail p').textContent = P[i].obj;
+    const go = $('#go');
+    go.disabled = i > progress;
+    go.textContent = go.disabled ? 'Bloqueada' : S.stageResume?.i===i ? 'Retomar exploração' : 'Explorar';
+  }
+  stops.forEach((button,j)=>button.onclick=()=>selectStop(j));
+  $('#go').onclick=()=>phaseScreen(i,true);
+  $('#city-hero').onchange=e=>{S.ch=Number(e.target.value);saveGame();side();};
+  selectStop(i);
+  const street = $('.street-window');
+  street.scrollLeft = stops[i].offsetLeft - (street.clientWidth-stops[i].offsetWidth)/2;
+}
+
 function toggleStagePause() {
   const dialog = $('#stage-pause');
   if (!W || !dialog) return;

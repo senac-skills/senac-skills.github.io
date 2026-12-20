@@ -425,19 +425,15 @@ const P=[
 ];
 function journey(){const saved=loadGame();if(saved&&saved.nome!==S.nome){confirmSaveChange('Começar outra jornada',()=>{clearSave();journey();});return}resetScore();S.progress=0;S.stageResume=null;if(saved){S.progress=saved.progress??saved.ph??0;S.stageResume=saved.stageResume;sc=saved.sc||sc;tg=saved.tg||{};decisions=saved.decisions||[]}S.mode='Jornada';mapScreen(Math.min(S.progress,P.length-1))}
 
-function phaseScreen(i,resume=false,tour=false){clr();nav(toggleStagePause);$('#bk').textContent='Pausa';$('#hm').hidden=true;S.ph=i;document.body.classList.add('playing');document.body.classList.remove('splash');const p=P[i];
+function phaseScreen(i,resume=false){clr();nav(toggleStagePause);$('#bk').textContent='Pausa';$('#hm').hidden=true;S.ph=i;document.body.classList.add('playing');document.body.classList.remove('splash');const p=P[i];
 app.innerHTML=`<div class="pstage"><canvas id="c" width="160" height="100"></canvas></div><div class="dpad" id="dp"><i></i><button data-k="u" aria-label="Cima">▲</button><i></i><button data-k="l" aria-label="Esquerda">◀</button><button data-k="d" aria-label="Baixo">▼</button><button data-k="r" aria-label="Direita">▶</button></div><details class="pinfo"><summary>?</summary><div class="panel"><h2>Fase ${i+1}: ${p.n}</h2><p>${fx(p.i)}</p><p>Objetivo: ${p.obj}</p><p class="keyboard-help"><small>Mover: setas ou WASD. Shift para correr, X para sprint, C para agachar, J para pular, Espaço para esquivar e Esc para pausar.</small></p><div id="chal"></div><p id="st"></p></div></details>`;
 app.querySelectorAll('#dp button').forEach(b=>bindArenaButton(b,b.dataset.k));
-const w=stage($('#c'),i,S.ch);
-w.play=true;w.auto=false;w.tour=true;w.hp=null;w.brain=null;w.introTicks=0;
-w.streetWidth=336*5;w.bounds.maxX=w.streetWidth-7;w.px=i*336+12;w.py=88;
-if(resume&&S.stageResume?.world){w.px=clamp(S.stageResume.x,7,w.bounds.maxX);w.py=clamp(S.stageResume.y,74,97)}
-w.doors=SENAC_MODULAR_DEBUG.worldDoors();w.objective='Explore o bairro';
-w.hint='Entre nas lojas pela porta marcada. Use E ou toque em Entrar.';
-installStageUI(w);$('.pinfo').remove();
-$('#back-map').textContent='Voltar ao menu';
-$('#back-map').onclick=()=>{saveStage(w);menu()};
-}
+const w=stage($('#c'),i,S.ch);banner(i);w.play=true;w.auto=false;w.hp=3;w.px=12;w.py=88;
+const dn=()=>{if(!w.play)return;w.play=false;w.mv=false;w.motion='idle';w.z=w.dash=0;resetArenaInput();finishExploration(w)};
+mkObs(w,p.ob,p.t=='m'?[[20,78,140,92]]:[]);w.en=[];w.hp=null;w.brain=()=>w.memoryState?.advance();
+p.t=='c'?cCollect(w,p.k,p.it,dn):p.t=='m'?cMem(w,p.k,dn):cGoal(w,dn);
+installStageUI(w);
+if(resume)restoreStage(w,dn)}
 function cCollect(w,k,it,done){let n=0;const ch=$('#chal'),s=SPR[it];w.items=[];for(let j=0;j<k;j++){const p=pick(w,[[0,64,28,100]],12);w.items.push({x:p.x,y:p.y,g:0})}
 const up=()=>ch.innerHTML=`<p>Coletados: ${n}/${k}</p>`;up();
 w.draw=t=>w.items.forEach(o=>{if(o.g)return;const b=(t>>3)&1;R(o.x-3,o.y+1,6,1,'#00000055');X.drawImage(s,Math.round(o.x-s.width/2),Math.round(o.y-s.height-2-b))});
