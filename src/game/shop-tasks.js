@@ -1,19 +1,19 @@
 // Each station sits on the front edge of the corresponding shop counter.
 const shopTasks = {
-  0: ['Caixa',34,'scanner','O preço da etiqueta difere do visor. Qual é o próximo passo?',['Conferir o item e a etiqueta','Finalizar a compra'],0],
-  1: ['Examinar balança',46,'scale','O pedido é de 5 kg de milho. A balança já marca 3 kg com a tara descontada.',['Acrescentar 5 kg','Acrescentar 2 kg','Retirar 2 kg'],1],
-  2: ['Conferir geladeira',120,'cooler','Chegou um lote de sucos. Onde colocar os que vencem primeiro?',['Atrás do lote novo','Na frente da prateleira'],1],
-  4: ['Conferir hortifrúti',45,'scale','Uma caixa de maçãs chegou com frutas amassadas.',['Separar para avaliação','Misturar tudo na banca'],0],
-  5: ['Usar terminal',122,'screen','A turma precisa inscrever-se na oficina. Qual lista abrir?',['Estoque de produtos','Matrículas da oficina'],1],
-  9: ['Organizar banca',52,'scale','A banca recebeu tomates e bananas. Como facilitar a escolha?',['Misturar por tamanho','Separar e identificar cada produto'],1],
-  10: ['Conversar no balcão',118,'perfume','Cliente: “Gosto de aromas leves de limão. Perfumes doces me incomodam.” Qual amostra apresentar?',['Baunilha intensa','Colônia cítrica suave','Caramelo e âmbar'],1],
-  11: ['Separar material',38,'screen','O pedido escolar inclui um caderno quadriculado. Qual separar?',['Caderno para gráficos','Bloco de folhas lisas'],0],
-  13: ['Separar na esteira',48,'belt','Uma lata de alumínio chegou à esteira. Para onde encaminhar?',['Papel','Metal','Vidro'],1,['Agora chegou uma caixa de papelão limpa.',['Metal','Vidro','Papel'],2]],
-  14: ['Conferir pedido',118,'screen','O pedido é de 24 unidades. Cada caixa contém 6.',['Separar 4 caixas','Separar 6 caixas'],0],
-  15: ['Consultar catálogo',42,'screen','O espaço para o armário mede 80 cm de largura. Qual modelo cabe?',['Modelo de 90 cm','Modelo de 75 cm'],1],
-  16: ['Conferir engradados',120,'screen','O cliente pediu 12 garrafas retornáveis. Cada engradado leva 6.',['Preparar 2 engradados','Preparar 3 engradados'],0],
-  17: ['Atender no balcão',42,'scanner','Uma cliente quer orientação sobre o uso de um medicamento.',['Sugerir uma dose','Chamar o farmacêutico'],1],
-  18: ['Usar leitor do caixa',121,'scanner','Dois pacotes passaram pelo caixa, mas só um aparece no visor.',['Cobrar apenas um','Ler o segundo código'],1]
+  0: ['Caixa',141,'scanner','O preço da etiqueta difere do visor. Qual é o próximo passo?',['Conferir o item e a etiqueta','Finalizar a compra'],0],
+  1: ['Examinar balança',45,'scale','O pedido é de 5 kg de milho. A balança já marca 3 kg com a tara descontada.',['Acrescentar 5 kg','Acrescentar 2 kg','Retirar 2 kg'],1],
+  2: ['Conferir geladeira',79,'cooler','Chegou um lote de sucos. Onde colocar os que vencem primeiro?',['Atrás do lote novo','Na frente da prateleira'],1],
+  4: ['Conferir hortifrúti',38,'scale','Uma caixa de maçãs chegou com frutas amassadas.',['Separar para avaliação','Misturar tudo na banca'],0],
+  5: ['Usar terminal',79,'screen','A turma precisa inscrever-se na oficina. Qual lista abrir?',['Estoque de produtos','Matrículas da oficina'],1],
+  9: ['Organizar banca',58,'scale','A banca recebeu tomates e bananas. Como facilitar a escolha?',['Misturar por tamanho','Separar e identificar cada produto'],1],
+  10: ['Conversar no balcão',141,'perfume','Cliente: “Gosto de aromas leves de limão. Perfumes doces me incomodam.” Qual amostra apresentar?',['Baunilha intensa','Colônia cítrica suave','Caramelo e âmbar'],1],
+  11: ['Separar material',79,'screen','O pedido escolar inclui um caderno quadriculado. Qual separar?',['Caderno para gráficos','Bloco de folhas lisas'],0],
+  13: ['Separar na esteira',51,'belt','Uma lata de alumínio chegou à esteira. Para onde encaminhar?',['Papel','Metal','Vidro'],1,['Agora chegou uma caixa de papelão limpa.',['Metal','Vidro','Papel'],2]],
+  14: ['Conferir pedido',141,'screen','O pedido é de 24 unidades. Cada caixa contém 6.',['Separar 4 caixas','Separar 6 caixas'],0],
+  15: ['Consultar catálogo',94,'screen','O espaço para o armário mede 80 cm de largura. Qual modelo cabe?',['Modelo de 90 cm','Modelo de 75 cm'],1],
+  16: ['Conferir engradados',71,'screen','O cliente pediu 12 garrafas retornáveis. Cada engradado leva 6.',['Preparar 2 engradados','Preparar 3 engradados'],0],
+  17: ['Atender no balcão',143,'scanner','Uma cliente quer orientação sobre o uso de um medicamento.',['Sugerir uma dose','Chamar o farmacêutico'],1],
+  18: ['Usar leitor do caixa',94,'scanner','Dois pacotes passaram pelo caixa, mas só um aparece no visor.',['Cobrar apenas um','Ler o segundo código'],1]
 };
 
 function shopStatus(w){

@@ -40,7 +40,6 @@
  manifest.shopPeople='assets/sprites/shop-people.png';
  manifest.shopRooms='assets/modular/shop-rooms.png';
  const roomImages=new Map();
- for(let tile=0;tile<14;tile++)manifest['display'+tile]='assets/modular/shop-displays/'+tile+'.png';
  manifest.interiors='assets/modular/interiors.png';
  const firstShops=[
   ['macliv','toni'],
@@ -126,31 +125,28 @@
   const h=w.room,rows=[0,1,2,4,5,9,10,11,13,14,15,16,17,18];
   const tile=rows.indexOf(h.door.row);
   if(!roomImages.has(tile)){
-   const image=new Image();roomImages.set(tile,image);image.src='assets/modular/rooms-hd/'+tile+'.webp';
+   const image=new Image();roomImages.set(tile,image);image.src='assets/modular/rooms-hd/'+tile+'.jpg';
    if(roomImages.size>3)roomImages.delete(roomImages.keys().next().value);
   }
   const sheet=roomImages.get(tile);
 
-  const zoom=1,visibleH=100,margin=Math.max(0,(span-160)/2);
-  X.save();X.fillStyle='#14202b';X.fillRect(0,0,span,100);X.translate(margin,0);X.scale(zoom,zoom);X.translate(-clamp(h.px-span/(2*zoom),0,Math.max(0,160-span/zoom)),-clamp(h.py-visibleH*.68,0,100-visibleH));
+  const roomWidth=100*1919/941,scaleX=roomWidth/160;
+  const cameraX=clamp(h.px*scaleX-span/2,0,Math.max(0,roomWidth-span));
+  const margin=Math.max(0,(span-roomWidth)/2);
+  X.save();X.fillStyle='#14202b';X.fillRect(0,0,span,100);X.translate(margin-cameraX,0);
   X.imageSmoothingEnabled=false;
-  if(sheet.complete&&sheet.naturalWidth)X.drawImage(sheet,0,0,160,100);
-  else{const atlas=ASSETS.shopRooms,w=atlas.width/4,h=atlas.height/4;X.drawImage(atlas,tile%4*w,Math.floor(tile/4)*h,w,h,0,0,160,100);}
+  if(sheet.complete&&sheet.naturalWidth)X.drawImage(sheet,0,0,roomWidth,100);
+  else{const atlas=ASSETS.shopRooms,w=atlas.width/4,h=atlas.height/4;X.drawImage(atlas,tile%4*w,Math.floor(tile/4)*h,w,h,0,0,roomWidth,100);}
   const task=shopTasks[h.door.row],sx=task[1],sy=73;
-  const display=ASSETS['display'+tile];
-  const spots=[[23,78],[39,84],[45,59],[43,73],[46,62],[42,81],[16,67],[128,72],[126,86],[20,90],[30,83],[31,61],[51,59],[51,73]];
-  const [dx,dy]=spots[tile],dw=Math.min(15,16*display.width/display.height),dh=dw*display.height/display.width;
-  X.drawImage(display,dx-dw/2,dy-dh,dw,dh);
+  X.translate(h.px*(scaleX-1),0);
   actor(h,h.ticks||0);
   X.restore();
   doorPrompt(w,0);
   const atStation=stationNearby(h),button=w.doorButton;
   if(atStation){button.hidden=false;button.textContent=(w.completedShops.has(h.door.row)?'✓ ':'')+task[0]+' [E]';}
   if(!button.hidden){
-    const cx=clamp(h.px-span/(2*zoom),0,Math.max(0,160-span/zoom))-margin,cy=clamp(h.py-visibleH*.68,0,100-visibleH);
-    button.style.left=clamp(((atStation?sx:80)-cx)*zoom/span*100,18,82)+'%';
-    button.style.top=clamp(((atStation?sy-17:83)-cy)*zoom,5,86)+'%';
-  }
+    button.style.left=clamp(((atStation?sx:80)*scaleX-cameraX+margin)/span*100,12,88)+'%';
+    button.style.top=(atStation?sy-17:83)+'%';  }
  }
 
  function landmarkCenter(i){
