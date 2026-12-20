@@ -89,7 +89,7 @@ function mapScreen(i) {
     <header><div><h1>Explorar o bairro</h1><p>${progress===P.length?'Bairro explorado! Escolha um lugar para jogar novamente.':'Escolha uma fase para ver o objetivo.'}</p></div><p class="city-progress"><strong>${progress}/${P.length}</strong> fases exploradas</p></header>
     <div class="street-window"><ol class="neighborhood-street">${P.map((p,j)=>`<li class="street-lot ${j<progress?'complete':''}">
       <button type="button" data-phase="${j}" aria-pressed="${j===i}" ${j===progress?'aria-current="step"':''}>
-        <span class="street-view" aria-hidden="true"></span>
+        <span class="street-view" aria-hidden="true">${j===0?'<canvas class="street-duo" width="434" height="410"></canvas>':''}</span>
         <span class="street-route" aria-hidden="true"><span class="street-marker">${j>progress?'🔒︎':j<progress?'✓':''}</span></span>
         <span class="street-card">
           <img src="assets/modular/journey-stop-${j+1}.png" alt="" width="128" height="128">
@@ -99,6 +99,13 @@ function mapScreen(i) {
     <div class="street-detail"><div aria-live="polite"><h2></h2><p></p></div><button class="btn" id="go"></button></div>
     <footer><label>Personagem <select id="city-hero">${CH.map((hero,j)=>`<option value="${j}" ${S.ch===j?'selected':''}>${esc(hero.n)}</option>`).join('')}</select></label><button id="ranking" class="btn sm">Ranking da turma</button></footer>
   </section>`;
+  const duo=$('.street-duo'), panorama=new Image();
+  panorama.src='assets/modular/journey-sunset.png';
+  Promise.all([panorama.decode(),SENAC_HERO_ART_READY]).then(()=>{
+    const g=duo.getContext('2d');g.imageSmoothingEnabled=false;
+    g.drawImage(panorama,211,294,65,116,103,294,65,116);
+    CH.forEach((hero,j)=>g.drawImage(chFrame(hero,'f',0,0),89+j*63,279,85,132));
+  });
   $("#ranking").onclick=openRanking;
   const stops = [...app.querySelectorAll('[data-phase]')];
   function selectStop(j) {

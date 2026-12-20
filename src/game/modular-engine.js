@@ -39,6 +39,8 @@
  manifest.districts='assets/modular/districts.png';
  manifest.shopPeople='assets/sprites/shop-people.png';
  manifest.shopRooms='assets/modular/shop-rooms.png';
+ const roomImages=new Map();
+ for(let tile=0;tile<14;tile++)manifest['display'+tile]='assets/modular/shop-displays/'+tile+'.png';
  manifest.interiors='assets/modular/interiors.png';
  const firstShops=[
   ['macliv','toni'],
@@ -122,20 +124,30 @@
  }
  function paintRoom(w,t,span){
   const h=w.room,rows=[0,1,2,4,5,9,10,11,13,14,15,16,17,18];
-  const tile=rows.indexOf(h.door.row),sheet=ASSETS.shopRooms;
-  const sw=sheet.width/4,sh=sheet.height/4;
-  const zoom=Math.max(1,span/160),visibleH=100/zoom;
-  X.save();X.scale(zoom,zoom);X.translate(-clamp(h.px-span/(2*zoom),0,160-span/zoom),-clamp(h.py-visibleH*.68,0,100-visibleH));
+  const tile=rows.indexOf(h.door.row);
+  if(!roomImages.has(tile)){
+   const image=new Image();roomImages.set(tile,image);image.src='assets/modular/rooms-hd/'+tile+'.webp';
+   if(roomImages.size>3)roomImages.delete(roomImages.keys().next().value);
+  }
+  const sheet=roomImages.get(tile);
+
+  const zoom=1,visibleH=100,margin=Math.max(0,(span-160)/2);
+  X.save();X.fillStyle='#14202b';X.fillRect(0,0,span,100);X.translate(margin,0);X.scale(zoom,zoom);X.translate(-clamp(h.px-span/(2*zoom),0,Math.max(0,160-span/zoom)),-clamp(h.py-visibleH*.68,0,100-visibleH));
   X.imageSmoothingEnabled=false;
-  X.drawImage(sheet,(tile%4)*sw,Math.floor(tile/4)*sh,sw,sh,0,0,160,100);
+  if(sheet.complete&&sheet.naturalWidth)X.drawImage(sheet,0,0,160,100);
+  else{const atlas=ASSETS.shopRooms,w=atlas.width/4,h=atlas.height/4;X.drawImage(atlas,tile%4*w,Math.floor(tile/4)*h,w,h,0,0,160,100);}
   const task=shopTasks[h.door.row],sx=task[1],sy=73;
+  const display=ASSETS['display'+tile];
+  const spots=[[23,78],[39,84],[45,59],[43,73],[46,62],[42,81],[16,67],[128,72],[126,86],[20,90],[30,83],[31,61],[51,59],[51,73]];
+  const [dx,dy]=spots[tile],dw=Math.min(15,16*display.width/display.height),dh=dw*display.height/display.width;
+  X.drawImage(display,dx-dw/2,dy-dh,dw,dh);
   actor(h,h.ticks||0);
   X.restore();
   doorPrompt(w,0);
   const atStation=stationNearby(h),button=w.doorButton;
   if(atStation){button.hidden=false;button.textContent=(w.completedShops.has(h.door.row)?'✓ ':'')+task[0]+' [E]';}
   if(!button.hidden){
-    const cx=clamp(h.px-span/(2*zoom),0,160-span/zoom),cy=clamp(h.py-visibleH*.68,0,100-visibleH);
+    const cx=clamp(h.px-span/(2*zoom),0,Math.max(0,160-span/zoom))-margin,cy=clamp(h.py-visibleH*.68,0,100-visibleH);
     button.style.left=clamp(((atStation?sx:80)-cx)*zoom/span*100,18,82)+'%';
     button.style.top=clamp(((atStation?sy-17:83)-cy)*zoom,5,86)+'%';
   }
@@ -258,7 +270,7 @@
  function streetBirds(ctx,camera,t){
   ctx.save();ctx.strokeStyle='#163c55';ctx.globalAlpha=.72;ctx.lineWidth=.37;
   for(let j=0;j<5;j++){
-   const x=((t*.18+j*7-camera*.13+98)%194)-20,y=14+j%3*2.7+Math.sin(t*.035+j)*.75;
+   const x=((t*.18+j*7-camera*.13+48)%(widthOf(ctx)+40))-20,y=4+j%3*1.4+Math.sin(t*.035+j)*.75;
    const wing=Math.sin(t*.43+j*.85)*1.05;
    ctx.beginPath();ctx.moveTo(x-1.55,y-wing);ctx.quadraticCurveTo(x-.8,y-1,x,y);
    ctx.quadraticCurveTo(x+.9,y-.9,x+1.55,y-wing);ctx.stroke();
@@ -976,6 +988,6 @@
    if(i===4){for(let j=0;j<2;j++){g.fillStyle='#d89964';g.fillRect(123+j*16,103,11,13);g.fillStyle='#ffdfaa';g.fillRect(125+j*16,109,7,2);}}
   }
  }
- globalThis.SENAC_MODULAR_DEBUG={worldDoors:()=>thresholds.flatMap((_,i)=>shopDoors(i).map(d=>({...d,x:d.x+i*WIDTH}))),facade,landmarkCenter,width:WIDTH,viewport:VIEW,levels,terrain:TILES,bosses:BOSSES,objects:SPRITES,animated,cameraFor,render:district,sky:streetSky};
+ globalThis.SENAC_MODULAR_DEBUG={worldDoors:()=>thresholds.flatMap((_,i)=>shopDoors(i).map(d=>({...d,x:d.x+i*WIDTH}))),facade,landmarkCenter,width:WIDTH,viewport:VIEW,levels,terrain:TILES,bosses:BOSSES,objects:SPRITES,animated,cameraFor,render:scenery,sky:streetSky};
  globalThis.SENAC_WORLD_ART_READY=Promise.all(Object.entries(manifest).map(([key,url])=>new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>{ASSETS[key]=im;resolve()};im.onerror=()=>reject(Error('Falha ao carregar '+url));im.src=url}))).then(()=>{prepare();ready=true;globalThis.SENAC_ART_REPORT={renderer:'modular',worlds:levels.length,bosses:Object.keys(BOSSES).length,individualObjects:objects.length,tiles:16,width:WIDTH,viewport:VIEW,backgroundImages:0,files:Object.values(manifest)};document.body.classList.add('modular-art');loading.remove();document.querySelectorAll('canvas.logo').forEach(paintLogo);if(document.body.classList.contains('splash'))splash();return true}).catch(error=>{console.error(error);loading.innerHTML='<strong>Falha ao carregar as peças</strong><span>'+esc(error.message)+'</span><button class="btn" id="retry-art">Tentar novamente</button>';$('#retry-art').onclick=()=>location.reload();return false});
 })();

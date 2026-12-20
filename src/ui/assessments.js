@@ -1,5 +1,5 @@
 function startProfileChallenge(){
- clr();nav(menu);practiceScreen('quick');
+ clr();nav(menu);practiceScreen('training');
  const cases=sh(PROFILE_CASES),votes=[];
  function show(i){
   if(i===cases.length){

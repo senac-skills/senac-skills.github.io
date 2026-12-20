@@ -524,6 +524,4 @@ body[data-intro="opening"] #sCont.primary small { color:#49341f; }
 body:is([data-intro="heroes"],[data-intro="journey"]) #app { grid-template-columns:minmax(0,1fr); }
 .hero-select { min-width:0; }
 
-@media (prefers-reduced-motion: reduce) {
-  :is(.opening-title, .intro-wave) :is(.title-word, .title-letter) { animation: none; }
-}
+

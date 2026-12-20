@@ -324,14 +324,14 @@ function introScreen(screen,back){
   $('#hm').hidden=true;
 }
 const titleWord=(word,offset)=>`<span class="title-word" aria-hidden="true">${Array.from(word,(letter,i)=>`<span class="title-letter" style="--letter-index:${offset+i}">${letter}</span>`).join('')}</span>`;
-function introHeading(label){
+function introHeading(label,tag='h1'){
   let offset=0;
   const words=label.split(' ').map(word=>{
     const markup=titleWord(word,offset);
     offset+=Array.from(word).length;
     return markup;
   });
-  return `<h1 class="intro-wave" aria-label="${label}">${words.join(' ')}</h1>`;
+  return `<${tag} class="intro-wave" aria-label="${label}">${words.join(' ')}</${tag}>`;
 }
 function splash(){introScreen('opening',null);S.ph=-1;S.mode='';const sv=loadGame();
 
@@ -419,7 +419,7 @@ rail.addEventListener('wheel',event=>{
 centerHero(false);
 $('#ok').onclick=menu}
 function menu(){introScreen('modes',pickChar);S.mode='Menu';S.ph=-1;
-const mode=(id,title,copy,world,camera)=>`<button class="mode-choice" id="${id}"><canvas class="mode-art" width="960" height="600" data-world="${world}" data-camera="${camera}" aria-hidden="true"></canvas><span class="mode-copy"><b>${title}</b><small>${copy}</small></span><span class="mode-arrow" aria-hidden="true">→</span></button>`;
+const mode=(id,title,copy,world,camera)=>`<button class="mode-choice" id="${id}"><canvas class="mode-art" width="960" height="600" data-world="${world}" data-camera="${camera}" aria-hidden="true"></canvas><span class="mode-copy">${introHeading(title,'b')}<small>${copy}</small></span><span class="mode-arrow" aria-hidden="true">→</span></button>`;
 app.innerHTML=`<section class="mode-select"><header>${introHeading('Como você quer jogar?')}<button class="intro-link" id="m4">Trocar personagem</button></header><div class="mode-grid">${mode('m1','Exploração','Controle seu personagem e descubra os cinco lugares do bairro.',0,46)}${mode('m2','Descubra o seu perfil','Oito situações para descobrir como você prefere agir.',4,93)}${mode('m3','Quiz Skills','Dez situações com gabarito, explicações e revisão dos erros.',1,35)}</div></section>`;
 $('#m1').onclick=journey;$('#m2').onclick=quick;$('#m3').onclick=train;$('#m4').onclick=pickChar}
 /* ---------- Jornada ---------- */
