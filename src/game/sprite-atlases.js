@@ -51,13 +51,18 @@
     const pose=document.createElement('canvas');pose.width=256;pose.height=320;
     const out=pose.getContext('2d');out.imageSmoothingEnabled=false;
     out.drawImage(cell,left,top,width,height,Math.round((256-width*scale)/2),318-Math.round(height*scale),Math.round(width*scale),Math.round(height*scale));
-    // The second half of the depth walk repeats the same leading foot in the sheet.
-    // Swap the trouser legs below the hips while keeping the face and shirt stable.
-    if(view!=='s'&&(f===3||f===4)){
-      const legs=document.createElement('canvas');legs.width=256;legs.height=120;
-      const lg=legs.getContext('2d');lg.translate(256,0);lg.scale(-1,1);
-      lg.drawImage(pose,0,200,256,120,0,0,256,120);
-      out.clearRect(0,200,256,120);out.drawImage(legs,0,200);
+    // Build depth steps from one grounded silhouette so the waist and stance
+    // stay registered across all four frames. Shorten only the lifted shin.
+    if(view!=='s'&&f>=1&&f<=4){
+      const standing=frames.get([id,view,0].join('/'));
+      out.clearRect(0,0,256,320);
+      out.drawImage(standing,0,0);
+      if(f===1||f===3){
+        const knee=249,sole=318,lift=7;
+        const legX=f===1?0:128;
+        out.clearRect(legX,knee,128,320-knee);
+        out.drawImage(standing,legX,knee,128,sole-knee,legX,knee,128,sole-knee-lift);
+      }
     }
     frames.set([id,view,f].join('/'),pose);
    }

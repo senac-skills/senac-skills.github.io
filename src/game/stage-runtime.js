@@ -121,9 +121,15 @@ function moveHero(w) {
 function playStage(cv, w) {
   const surface = stageViewport(cv);
   let raf, previous, pending = 0, steps = 0, before;
-  const snapshot = () => ({x:w.px,y:w.py,z:w.z,crouch:w.crouch||0,land:w.landTicks||0,stride:w.stride||0,gaitWeight:w.gaitWeight||0,stepLength:w.stepLength??WALK_STEP,vx:w.vx||0,vy:w.vy||0});
+  let previousActor;
+  const snapshot = actor => ({
+    x:actor.px,y:actor.py,z:actor.z,crouch:actor.crouch||0,land:actor.landTicks||0,
+    stride:actor.stride||0,gaitWeight:actor.gaitWeight||0,stepLength:actor.stepLength??WALK_STEP,
+    vx:actor.vx||0,vy:actor.vy||0
+  });
   const step = () => {
-    before = snapshot();
+    previousActor = w.room || w;
+    before = snapshot(previousActor);
     if (w.paused) return;
     if (w.room) {
       if(!SET.reduced)w.room.ticks=(w.room.ticks||0)+1;
@@ -166,17 +172,19 @@ function playStage(cv, w) {
     pending += dt;
     while (pending >= STEP_MS) { step(); pending -= STEP_MS; }
     const alpha = pending / STEP_MS;
-    const prior = before || snapshot();
+    const actor = w.room || w;
+    const current = snapshot(actor);
+    const prior = previousActor === actor ? before : current;
     // Teleports (spawn, checkpoint and knockback) should land immediately.
-    const interpolate = Math.hypot(w.px - prior.x, w.py - prior.y) < 5;
+    const interpolate = Math.hypot(actor.px - prior.x, actor.py - prior.y) < 5;
     const enemyAlpha = (steps % 2 + alpha) / 2;
-    const current=snapshot();
-    w.visual={...current,enemyAlpha,dt};
-    if(interpolate)for(const key of ['x','y','z','crouch','land','stride','gaitWeight','stepLength','vx','vy'])w.visual[key]=lerp(prior[key],current[key],alpha);
+
+    actor.visual={...current,enemyAlpha,dt};
+    if(interpolate)for(const key of ['x','y','z','crouch','land','stride','gaitWeight','stepLength','vx','vy'])actor.visual[key]=lerp(prior[key],current[key],alpha);
     X = surface.ctx;
     w.viewWidth=surface.width;
     drawScene(w, (steps+alpha)/2+(w.introTicks>0?(84-w.introTicks)/2:0));
-    w.visual = null;
+    actor.visual = null;
     raf = requestAnimationFrame(frame);
   };
   raf = requestAnimationFrame(frame);

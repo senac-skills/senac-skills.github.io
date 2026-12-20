@@ -22,7 +22,7 @@ function shopStatus(w){
   w.hint=pending.length?'Visite '+pending.map(d=>d.name).join(' • '):'Saia da loja para concluir a fase.';
 }
 function stationNearby(h){
-  return !h.z&&Math.abs(h.px-shopTasks[h.door.row][1])<=15&&Math.abs(h.py-76)<=12;
+  return !h.z&&Math.abs(h.px-shopTasks[h.door.row][1])<=15&&h.py>=64&&h.py<84;
 }
 function openShopTask(w){
   if(w.paused||!w.room)return;
