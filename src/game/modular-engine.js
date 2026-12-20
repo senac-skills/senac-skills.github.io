@@ -37,6 +37,7 @@
  objects.forEach(key=>manifest[key]='assets/modular/'+key+'.png');
  // Storefronts from the left edge of each street up to its main landmark.
  manifest.districts='assets/modular/districts.png';
+ manifest.shopRooms='assets/modular/shop-rooms.png';
  manifest.interiors='assets/modular/interiors.png';
  const firstShops=[
   ['macliv','toni'],
@@ -75,8 +76,8 @@
   return !w.z&&w.py<=85&&w.doors.find(d=>Math.abs(w.px-d.x)<=10);
  }
  function useDoor(w){
-  if(w.room&&w.room.px>18&&w.room.px<60&&Math.abs(w.room.py-78)<12){w.room.examined=true;return}
-  if(w.room&&w.room.px>99&&Math.abs(w.room.py-78)<12){w.room.spoke=true;return;}
+  if(w.room&&w.room.px>12&&w.room.px<60&&Math.abs(w.room.py-78)<12){w.room.examined=true;return}
+  if(w.room&&w.room.px>118&&Math.abs(w.room.py-78)<12){w.room.spoke=true;return;}
   const door=nearDoor(w);
   if(!door)return;
   if(w.room){
@@ -85,7 +86,7 @@
   }else{
    w.room={door,ch:w.ch,px:80,py:86,dir:1,vw:'b',motion:'idle',stride:0,
     vx:0,vy:0,z:0,vz:0,dash:0,dashCooldown:0,landTicks:0,jumpBuffer:0,inv:0,
-    bounds:{minY:54},ob:[{x:38,y:76,fw:15,fd:7},{x:122,y:76,fw:15,fd:7}]};
+    bounds:{minY:73},ob:[]};
    w.vx=w.vy=w.dash=0;
    w.mv=false;w.motion='idle';w.introTicks=0;
   }
@@ -117,24 +118,23 @@
   }
  }
  function paintRoom(w,t,span){
-  const h=w.room,sy=h.door.row*200,sheet=ASSETS.interiors;
+  const h=w.room,rows=[0,1,2,4,5,9,10,11,13,14,15,16,17,18];
+  const tile=rows.indexOf(h.door.row),sheet=ASSETS.shopRooms;
+  const sw=sheet.width/4,sh=sheet.height/4;
   const zoom=Math.max(1,span/160),visibleH=100/zoom;
   X.save();X.scale(zoom,zoom);X.translate(-clamp(h.px-span/(2*zoom),0,160-span/zoom),-clamp(h.py-visibleH*.68,0,100-visibleH));
   X.imageSmoothingEnabled=false;
-  X.drawImage(sheet,0,sy,320,200,0,0,160,100);
-  const islands=()=>{
-   X.drawImage(sheet,320,sy,64,64,22,46.5,32,32);
-   X.drawImage(sheet,384,sy,64,64,106,46.5,32,32);
-  };
-  const clerk={...h,ch:1-h.ch,px:122,py:69,motion:'idle',vw:'f',mv:false,z:0,stride:0};
-  actor(clerk,t);
-  if(h.py>=76)islands();
-  actor(h,t);
-  if(h.py<76)islands();
+  X.drawImage(sheet,(tile%4)*sw,Math.floor(tile/4)*sh,sw,sh,0,0,160,100);
+  X.drawImage(ASSETS.interiors,145,181,30,17,73,92,14,8);
+  const beat=h.mv&&!SET.reduced?Math.sin(h.stride*Math.PI/2)*1.1:0;
+  for(const sign of [-1,1]){
+   X.fillStyle='#172940';X.fillRect(h.px+sign*1.6-1,h.py-3+beat*sign,2.6,4);
+   X.fillStyle='#ffe6a1';X.fillRect(h.px+sign*1.6-.7,h.py-3+beat*sign,1.9,2.9);
+  }
   X.restore();
   doorPrompt(w,0);
-  if(h.px>99&&Math.abs(h.py-78)<12){w.doorButton.hidden=false;w.doorButton.textContent=h.spoke?'Boas-vindas! Explore a loja.':'Conversar [E]';}else h.spoke=false;
-  if(h.px>18&&h.px<60&&Math.abs(h.py-78)<12){
+  if(h.px>118&&Math.abs(h.py-78)<12){w.doorButton.hidden=false;w.doorButton.textContent=h.spoke?'Boas-vindas! Explore a loja.':'Conversar [E]';}else h.spoke=false;
+  if(h.px>12&&h.px<60&&Math.abs(h.py-78)<12){
    const contents=['Produtos e ofertas','Sacos de cereais','Produtos da conveniência','','Hortifrúti','Estação de informática','','','','Produtos da feira','Frascos de perfume','Livros e cadernos','','Materiais recicláveis','Caixas de atacado','Móveis em exposição','Engradados de bebidas','Produtos de farmácia','Produtos de padaria'];
    w.doorButton.hidden=false;w.doorButton.textContent=h.examined?contents[h.door.row]:'Examinar [E]';
   }else h.examined=false;
@@ -495,7 +495,7 @@
   const im=chFrame(CH[w.ch],w.vw||'f',pose,0);
   X.translate(x,y-z+(im.groundOffset||0));
   if(side&&w.dir<0)X.scale(-1,1);
-  const width=HERO_WIDTH*1.48,height=HERO_HEIGHT*1.48;
+  const width=HERO_WIDTH*1.38,height=HERO_HEIGHT*1.38;
   if(outlineOnly){heroOutlines.delete(im);X.globalAlpha=.96;X.drawImage(heroOutline(im),-width/2-.5,-height-.5,width+1,height+1);}
   else {
    X.imageSmoothingEnabled=false;X.imageSmoothingQuality='high';

@@ -37,7 +37,21 @@
    for(let f=0;f<6;f++){
     const cell=document.createElement('canvas');cell.width=256;cell.height=320;
     cell.getContext('2d').drawImage(sheet,f*256,(hero*3+direction)*320,256,320,0,0,256,320);
-    frames.set([id,view,f].join('/'),cell);
+    // Use the opaque silhouette, rather than the padded cell, to set standing height.
+    const ctx=cell.getContext('2d'),data=ctx.getImageData(0,0,256,320).data;
+    let left=256,top=320,right=-1,bottom=-1;
+    for(let y=0;y<320;y++)for(let x=0;x<256;x++){
+     if(data[(y*256+x)*4+3]<96)continue;
+     left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y);
+    }
+    const width=right-left+1,height=bottom-top+1;
+    if(!width||height<=0)throw Error('Pose vazia: '+id);
+    const targetHeight=f===5?238:278;
+    const scale=Math.min(targetHeight/height,256/width);
+    const pose=document.createElement('canvas');pose.width=256;pose.height=320;
+    const out=pose.getContext('2d');out.imageSmoothingEnabled=false;
+    out.drawImage(cell,left,top,width,height,Math.round((256-width*scale)/2),318-Math.round(height*scale),Math.round(width*scale),Math.round(height*scale));
+    frames.set([id,view,f].join('/'),pose);
    }
   }));
   return true;

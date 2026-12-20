@@ -333,3 +333,10 @@ body .panel .journal-sheet p { color:#202d3b; }
 .street-detail .btn:disabled { opacity:.65; }
 .city-completion { text-align:center; }
 .city-completion canvas { display:block; width:min(100%,360px); height:auto; margin:auto; image-rendering:pixelated; }
+
+@keyframes senac-screen-in{from{opacity:.4;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.reduced-vfx) :is(.city-map,.city-completion,.practice-shell,.mode-select,.intro-copy){animation:senac-screen-in .22s ease-out both}
+ body:not(.reduced-vfx) .door-action:not([hidden]){animation:senac-door-in .16s ease-out}
+}
+@keyframes senac-door-in{from{opacity:.2}to{opacity:1}}
