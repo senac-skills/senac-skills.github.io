@@ -340,3 +340,6 @@ body .panel .journal-sheet p { color:#202d3b; }
  body:not(.reduced-vfx) .door-action:not([hidden]){animation:senac-door-in .16s ease-out}
 }
 @keyframes senac-door-in{from{opacity:.2}to{opacity:1}}
+
+.shop-task{background:#102b47;color:#fff;border:3px solid #ffac46;border-radius:8px;padding:1.25rem;max-width:min(90vw,32rem)}
+.shop-task div{display:grid;gap:.5rem}.shop-task::backdrop{background:#07182bc9}

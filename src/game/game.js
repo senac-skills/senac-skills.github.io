@@ -246,7 +246,7 @@ gear:ico(['....oooo....','.o..oGGo..o.','oGooGGGGooGo','.oGGGggGGGo.','..oGgoogG
 const AMB=[[14,'#ffb0d0',.3,.25,1],[12,'#a8d868',-.25,.4,2],[18,'#cdb8ff88',.1,-.15,1],[28,'#9fb8ff99',-.5,2.6,1],[22,'#fff0b0aa',1.8,.1,1],[16,'#ffffffaa',.6,-.3,1],[16,'#ffb050',.1,-.55,1],null];
 function amb(t,i){const [n0,c,vx,vy,z]=AMB[i],n=SET.reduced?Math.ceil(n0/2):n0;for(let j=0;j<n;j++)R(((j*53+t*vx)%160+160)%160,((j*31+t*vy+Math.sin(t/20+j)*3)%100+100)%100,z,z,c)}
 function vig(){[['44',0],['2c',3],['1a',6],['0c',9]].forEach(([a,k])=>{const c='#000000'+a;R(k,k,160-2*k,3,c);R(k,97-k,160-2*k,3,c);R(k,k+3,3,94-2*k,c);R(157-k,k+3,3,94-2*k,c)})}
-function banner(i){const d=document.createElement('div');d.className='bn';const title=['Coleta e entrega','Salto de barreiras','Captura de zonas','Sinal verde','Memória em duas rodadas'][i];d.innerHTML=`<small>FASE ${i+1} / ${P.length} &bull; ${title}</small><b>${P[i].n}</b>`;$('.stage').appendChild(d)}
+function banner(i){const d=document.createElement('div');d.className='bn';const title='Tarefas nas lojas';d.innerHTML=`<small>FASE ${i+1} / ${P.length} &bull; ${title}</small><b>${P[i].n}</b>`;$('.stage').appendChild(d)}
 const FARCFG=[{c:'#2f8f46',y:50,a:3,f:.1},{c:'#0f3a20',y:48,a:4,f:.08},{c:'#3a1a5a',y:36,a:2,f:.15},{c:'#152a55',y:44,a:2,f:.1},{c:'#c89a52',y:48,a:3,f:.09},{c:'#0c3a5a',y:46,a:2,f:.12},{c:'#2a3a6a',y:38,a:5,f:.07},{c:'#201040',y:33,a:3,f:.1}];
 function drawFar(i,t){if(SET.reduced)return;const cfg=FARCFG[i];X.save();X.globalAlpha=.4;hills(cfg.y,cfg.a,cfg.f,t*.025,cfg.c,mix(cfg.c,255,.18));X.restore();
 if(i==3){X.save();X.globalAlpha=.6;for(let k=0;k<7;k++){const wx=((k*23+t*.3)%176)-8,wy=cfg.y-8-((k*7)%12),bh=8+(k%4)*4;R(wx,wy,4,bh,'#0a1430');if((t>>3)%6==k)R(wx+1,wy+2,2,1,'#ffd23f')}X.restore()}
@@ -430,10 +430,10 @@ app.innerHTML=`<div class="pstage"><canvas id="c" width="160" height="100"></can
 app.querySelectorAll('#dp button').forEach(b=>bindArenaButton(b,b.dataset.k));
 const w=stage($('#c'),i,S.ch);banner(i);w.play=true;w.auto=false;w.hp=3;w.px=12;w.py=88;
 const dn=()=>{if(!w.play)return;w.play=false;w.mv=false;w.motion='idle';w.z=w.dash=0;resetArenaInput();finishExploration(w)};
-mkObs(w,p.ob,p.t=='m'?[[20,78,140,92]]:[]);w.en=[];w.hp=null;w.brain=()=>w.memoryState?.advance();
-p.t=='c'?cCollect(w,p.k,p.it,dn):p.t=='m'?cMem(w,p.k,dn):cGoal(w,dn);
+w.ob=[];w.en=[];w.hp=null;w.completedShops=new Set();w.finishShops=dn;
 installStageUI(w);
-if(resume)restoreStage(w,dn)}
+if(resume)restoreStage(w,dn);
+shopStatus(w);}
 function cCollect(w,k,it,done){let n=0;const ch=$('#chal'),s=SPR[it];w.items=[];for(let j=0;j<k;j++){const p=pick(w,[[0,64,28,100]],12);w.items.push({x:p.x,y:p.y,g:0})}
 const up=()=>ch.innerHTML=`<p>Coletados: ${n}/${k}</p>`;up();
 w.draw=t=>w.items.forEach(o=>{if(o.g)return;const b=(t>>3)&1;R(o.x-3,o.y+1,6,1,'#00000055');X.drawImage(s,Math.round(o.x-s.width/2),Math.round(o.y-s.height-2-b))});

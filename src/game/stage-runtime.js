@@ -33,10 +33,13 @@ function approach(value, target, amount) {
 const HERO_WIDTH=18.65, HERO_HEIGHT=23.3;
 const WALK_STEP=10.5, RUN_STEP=13.8;
 
-function advanceGait(w,dx,dy,running){
+function advanceGait(w,dx,dy){
   const distance=Math.hypot(dx,dy);
   if(!distance)return;
-  w.stepLength=approach(w.stepLength??WALK_STEP,running?lerp(RUN_STEP,16,clamp((distance-1.23)/.29,0,1)):WALK_STEP,.45);
+  const walkToRun=clamp((distance-.84)/(1.23-.84),0,1);
+  const runToSprint=clamp((distance-1.23)/.29,0,1);
+  const targetStep=lerp(WALK_STEP,RUN_STEP,walkToRun)+(16-RUN_STEP)*runToSprint;
+  w.stepLength=approach(w.stepLength??WALK_STEP,targetStep,.45);
   w.stride+=2*distance/w.stepLength;
   const blend=(w.gaitX??0)*dx+(w.gaitY??0)*dy<=0?1:.67;
   w.gaitX=lerp(w.gaitX??dx/distance,dx/distance,blend);
@@ -108,7 +111,7 @@ function moveHero(w) {
   w.motion = dash ? 'dash' : w.z ? 'jump' : crouching ? 'crouch' :
     !w.mv ? 'idle' : traveled>1.32 ? 'sprint' : traveled>.9 ? 'run' : 'walk';
   w.gaitWeight=approach(w.gaitWeight||0,grounded?Math.min(1,traveled/.55):0,.28);
-  if (grounded && w.mv) advanceGait(w,faceX,faceY,traveled>.9);
+  if (grounded && w.mv) advanceGait(w,faceX,faceY);
   if (dash && !w.dash) {
     w.vx=faceX*.7; w.vy=faceY*.7;
   }
@@ -123,6 +126,7 @@ function playStage(cv, w) {
     before = snapshot();
     if (w.paused) return;
     if (w.room) {
+      if(!SET.reduced)w.room.ticks=(w.room.ticks||0)+1;
       moveHero(w.room);
       if(w.room.py>=97 && K.d && Math.abs(w.room.px-80)<=16 && !w.room.z) w.useDoor();
       return;
@@ -135,7 +139,7 @@ function playStage(cv, w) {
     else if (w.auto) {
       w.vw='s';
       w.gaitWeight=1;
-      advanceGait(w,w.dir*.3,0,false);
+      advanceGait(w,w.dir*.3,0);
       w.px += w.dir * .3;
       if (w.px > 140 || w.px < 20) w.dir *= -1;
       w.mv = true;

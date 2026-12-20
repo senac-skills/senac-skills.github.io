@@ -27,7 +27,7 @@ addEventListener('keydown', unlockCitySound);
 // Only the current stop owns a checkpoint. A practice run cannot overwrite it.
 function saveStage(w) {
   if (S.mode !== 'Jornada' || w.i !== (S.progress || 0)) return;
-  S.stageResume = {i:w.i, x:w.px, y:w.py, hp:w.hp, checkpoint:w.checkpoint,
+  S.stageResume = {i:w.i, shops:[...(w.completedShops||[])], x:w.px, y:w.py, hp:w.hp, checkpoint:w.checkpoint,
     items:w.items?.map(p=>p.g), challenge:w.challenge?.snapshot(),
     memory:w.memoryState?.snapshot(), tutorial:w.tutorialWarning, practice:w.practice};
   saveGame();
@@ -42,6 +42,8 @@ function restoreStage(w, done) {
   w.introTicks=0;w.hp=clamp(s.hp||3,1,3);w.checkpoint=s.checkpoint;w.inv=35;
   w.px=clamp(s.x,7,w.bounds.maxX);w.py=clamp(s.y,GROUND_TOP,GROUND_BOTTOM);
   if(blk(w,w.px,w.py)){w.px=w.spawnX;w.py=w.spawnY??88;}
+  for(const d of w.doors||[])if(s.shops?.includes(d.row))w.completedShops.add(d.row);
+  w.hp=null;
   w.restoreItems?.(s.items);
   w.challenge?.restore(s.challenge);
   w.memoryState?.restore(s.memory);
@@ -118,7 +120,7 @@ function mapScreen(i) {
 
 function toggleStagePause() {
   const dialog = $('#stage-pause');
-  if (!W || !dialog) return;
+  if (!W || !dialog || document.querySelector('.shop-task[open]')) return;
   if (dialog.open) { dialog.close(); return; }
   saveStage(W);
   W.paused = true;
