@@ -1,68 +1,17 @@
-function scoreProfile(answers) {
-  const keys=Object.keys(PROFILE_AXES),totals=Object.fromEntries(keys.map(key=>[key,0]));
-  const counts=Object.fromEntries(keys.map(key=>[key,{most:0,least:0}]));
-  const seen=new Set();
-  for(const answer of answers){
-    const scenario=PROFILE_CASES.find(item=>item.id===answer.caseId);
-    const most=scenario?.options.find(option=>option.id===answer.most);
-    const least=scenario?.options.find(option=>option.id===answer.least);
-    if(!most||!least||most===least||seen.has(scenario.id))throw Error('Escolhas de perfil inválidas');
-    seen.add(scenario.id);
-    keys.forEach(key=>totals[key]+=3+(most.weights[key]||0)-(least.weights[key]||0));
-    counts[most.axis].most++;counts[least.axis].least++;
-  }
-  const sum=Object.values(totals).reduce((a,b)=>a+b,0);
-  const ranked=keys.map(key=>({key,...PROFILE_AXES[key],points:totals[key],share:sum?totals[key]/sum:0,...counts[key]})).sort((a,b)=>b.points-a.points);
-  ranked.forEach(axis=>axis.percent=Math.floor(axis.share*100));
-  const rounding=[...ranked].sort((a,b)=>(b.share*100-b.percent)-(a.share*100-a.percent));
-  if(sum)for(let n=0,left=100-ranked.reduce((total,axis)=>total+axis.percent,0);n<left;n++)rounding[n].percent++;
-  const soft=sum?keys.filter(key=>PROFILE_AXES[key].kind==='s').reduce((n,key)=>n+totals[key],0)/sum:.5;
-  return {ranked,soft,hard:1-soft,kind:Math.abs(soft-.5)<=.06?'b':soft>.5?'s':'h',total:answers.length};
-}
-
 function startProfileChallenge(){
-  clr();nav(menu);S.mode='Descubra o seu perfil';S.ph=-1;practiceScreen('quick');
-  const cases=sh(PROFILE_CASES),answers=[];
-  app.innerHTML=`<section class="practice-shell assessment-intro">${practiceHeader('Descubra o seu perfil','Oito situações para explorar seu jeito de agir.','4–6 minutos')}<p>Em cada situação, marque o que <strong>mais</strong> e o que <strong>menos</strong> combina com sua primeira reação. Todas as alternativas são possíveis; você vai comparar prioridades.</p><p>Responda pensando no que costuma fazer. Você pode rever as escolhas antes de concluir.</p><button class="quiz-next" id="profile-start">Começar <span aria-hidden="true">→</span></button></section>`;
-  $('#profile-start').onclick=()=>step(0);
-  function step(index){
-    if(index===cases.length)return profileResult(answers);
-    const scenario=cases[index],options=sh(scenario.options),saved=answers[index];
-    let most=saved?.most,least=saved?.least,advanced=false;
-    app.innerHTML=`<section class="practice-shell profile-scenario">${practiceHeader('Descubra o seu perfil','Escolha duas prioridades diferentes.',`Situação ${index+1} de ${cases.length}`)}<div class="assessment-progress" role="progressbar" aria-label="Situações respondidas" aria-valuemin="0" aria-valuemax="${cases.length}" aria-valuenow="${index}"><i style="width:${index/cases.length*100}%"></i></div><section class="quiz-card"><p class="quiz-kicker">${esc(scenario.title)}</p><p class="quiz-context">${esc(scenario.context)}</p><h2 id="profile-question" tabindex="-1">${esc(scenario.q)}</h2><p class="quiz-help" id="rank-help">Marque uma opção em “Mais me representa” e outra em “Menos me representa”.</p><div class="profile-options">${options.map((option,j)=>`<article class="profile-option"><p id="rank-${j}">${esc(option.text)}</p><div role="group" aria-labelledby="rank-${j}" aria-describedby="rank-help"><button type="button" data-rank="most" data-option="${option.id}" aria-pressed="false">Mais me representa</button><button type="button" data-rank="least" data-option="${option.id}" aria-pressed="false">Menos me representa</button></div></article>`).join('')}</div><p class="rank-status" role="status" aria-live="polite"></p><div class="assessment-actions"><button class="intro-link" id="profile-back" ${index===0?'hidden':''}>Voltar à situação anterior</button><button class="quiz-next" id="rank-next" disabled>${index===cases.length-1?'Ver meu perfil':'Próxima situação'} <span aria-hidden="true">→</span></button></div></section></section>`;
-    const sync=()=>{
-      app.querySelectorAll('[data-rank]').forEach(button=>{
-        const selected=(button.dataset.rank==='most'?most:least)===button.dataset.option;
-        button.setAttribute('aria-pressed',String(selected));
-      });
-      $('#rank-next').disabled=!most||!least;
-      $('.rank-status').textContent=most&&least?'Duas escolhas marcadas. Você pode alterar antes de continuar.':most?'Agora marque a opção que menos representa você.':least?'Agora marque a opção que mais representa você.':'Nenhuma escolha marcada.';
-    };
-    app.querySelectorAll('[data-rank]').forEach(button=>button.onclick=()=>{
-      const id=button.dataset.option;
-      if(button.dataset.rank==='most'){most=most===id?undefined:id;if(least===most)least=undefined;}
-      else{least=least===id?undefined:id;if(most===least)most=undefined;}
-      sync();
-    });
-    const remember=()=>{answers[index]={caseId:scenario.id,most,least};};
-    $('#profile-back').onclick=()=>{remember();step(index-1);};
-    $('#rank-next').onclick=()=>{if(advanced||!most||!least)return;advanced=true;remember();step(index+1);};
-    sync();$('#profile-question').focus({preventScroll:true});window.scrollTo(0,0);
+ clr();nav(menu);practiceScreen('quick');
+ const cases=sh(PROFILE_CASES),votes=[];
+ function show(i){
+  if(i===cases.length){
+   const soft=votes.filter(v=>v==='s').length,hard=i-soft;
+   app.innerHTML='<section class="practice-shell"><h1>'+ (soft===hard?'Preferências equilibradas':soft>hard?'Preferência por soft skills':'Preferência por hard skills')+'</h1><p>Em '+soft+' situações você priorizou relações e comunicação. Em '+hard+', análise ou execução técnica.</p><p>As escolhas descrevem suas preferências neste jogo.</p><button class="quiz-next">Voltar ao menu</button></section>';
+   $('.quiz-next').onclick=menu;return;
   }
+  const q=cases[i],options=['s','h'].map(kind=>q.options.filter(o=>PROFILE_AXES[o.axis].kind===kind)[i%2]);
+  app.innerHTML='<section class="practice-shell profile-scenario">'+practiceHeader('Descubra o seu perfil','Qual seria sua primeira ação?',(i+1)+' de '+cases.length)+'<div class="quiz-card"><h2>'+esc(q.title)+'</h2><p>'+esc(q.context)+'</p>'+sh(options).map(o=>'<button class="btn opt" data-kind="'+PROFILE_AXES[o.axis].kind+'">'+esc(o.text)+'</button>').join('')+'</div></section>';
+  app.querySelectorAll('[data-kind]').forEach(b=>b.onclick=()=>{votes[i]=b.dataset.kind;show(i+1)});
+ }show(0);
 }
-
-function profileResult(answers){
-  clr();nav(menu);S.mode='Descubra o seu perfil';S.ph=-1;
-  const report=scoreProfile(answers),[first,second]=report.ranked;
-  const combined=first.share-second.share<.035;
-  const title=combined?'Perfil combinado':`Tendência ${first.profile}`;
-  const soft=Math.round(report.soft*100),evidence=answers.filter(answer=>PROFILE_CASES.find(item=>item.id===answer.caseId).options.find(option=>option.id===answer.most).axis===first.key).slice(0,2);
-  practiceScreen('quick');
-  app.innerHTML=`<section class="practice-shell profile-result">${practiceHeader('Seu perfil nas escolhas',`${answers.length} situações · ${answers.length*2} prioridades comparadas`)}<header class="profile-summary"><p class="quiz-kicker">${{s:'Preferência por relações e comunicação',h:'Preferência por análise e execução',b:'Preferências distribuídas entre pessoas e técnica'}[report.kind]}</p><h2 tabindex="-1">${esc(title)}</h2><p>Suas escolhas deram mais espaço a <strong>${esc(first.name.toLowerCase())}</strong> e <strong>${esc(second.name.toLowerCase())}</strong>. Você priorizou ${esc(first.description)}.</p></header><h2>Distribuição das preferências</h2><p class="assessment-note">Os percentuais comparam as prioridades escolhidas; não medem quanto você domina cada habilidade.</p><div class="profile-balance"><span>Soft skills <b>${soft}%</b></span><span>Hard skills <b>${100-soft}%</b></span><div class="balance-track" role="img" aria-label="Preferências: ${soft}% soft skills e ${100-soft}% hard skills"><i style="width:${soft}%"></i></div></div><ol class="profile-dimensions">${report.ranked.map(axis=>`<li><div><strong>${esc(axis.name)}</strong><span>${axis.percent}%</span></div><div class="dimension-track"><i style="width:${axis.share*100}%"></i></div><small>Mais: ${axis.most} vezes · Menos: ${axis.least} vezes</small></li>`).join('')}</ol>${evidence.length?`<section><h2>Como isso apareceu</h2><ul class="profile-evidence">${evidence.map(answer=>{const scenario=PROFILE_CASES.find(item=>item.id===answer.caseId),option=scenario.options.find(item=>item.id===answer.most);return `<li><strong>${esc(scenario.title)}</strong><p>${esc(option.text)}</p></li>`;}).join('')}</ul></section>`:''}<section class="profile-practice"><h2>Uma experiência para ampliar seu repertório</h2><p>${esc(report.ranked.at(-1).practice)}</p><p class="assessment-note">Uma preferência menos escolhida pode depender do contexto; ela não significa falta de capacidade.</p></section><p class="assessment-note">Este é um retrato das suas respostas neste jogo, não uma avaliação profissional validada.</p><div class="assessment-actions"><button class="quiz-next" id="profile-retry">Responder novamente</button><button class="intro-link" id="assessment-menu">Voltar aos modos</button></div></section>`;
-  $('#profile-retry').onclick=startProfileChallenge;$('#assessment-menu').onclick=menu;
-  $('.profile-summary h2').focus({preventScroll:true});window.scrollTo(0,0);
-}
-
 function startKnowledgeQuiz(){
   clr();nav(menu);S.mode='Quiz';S.ph=-1;practiceScreen('training');
   const questions=sh(KNOWLEDGE_QUIZ),answers=[];

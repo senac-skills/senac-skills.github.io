@@ -181,10 +181,8 @@ for(let k=0;k<3;k++){const fx=(k*55+t*.5)%190-15,fy=16+k*9+Math.sin(t/14+k)*4;X.
 const BG=[],bgOf=i=>BG[i]||(BG[i]=(()=>{const c=document.createElement('canvas');c.width=160;c.height=100;const o=X;X=c.getContext('2d');BGS[i]();vig();X=o;return c})());
 function shade(c){const g=c.getContext('2d'),w=c.width,h=c.height,d=g.getImageData(0,0,w,h),a=d.data,o=a.slice(),B=(x,y)=>{if(x<0||y<0||x>=w||y>=h)return 1;const i=(y*w+x)*4;return !o[i+3]||(o[i]==20&&o[i+1]==18&&o[i+2]==43)};for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4;if(B(x,y))continue;const u=B(x,y-1)||B(x-1,y),n=B(x,y+1)||B(x+1,y);if(u&&!n)for(let k=0;k<3;k++)a[i+k]=Math.min(255,o[i+k]+34);else if(n&&!u)for(let k=0;k<3;k++)a[i+k]=Math.max(0,o[i+k]-38)}g.putImageData(d,0,0)}
 const CH=[
-{id:'adrian',n:'Adrian',r:'',h:'#1a1410',s:'#e4bb99',b:'#1c1c22',p:'#2a2a30',st:0,o:2,ac:'#ff5d3a',logo:1},
-{id:'marco-antonio',n:'Marco Antonio',r:'',h:'#201812',s:'#c2884f',b:'#16161c',p:'#263048',st:1,o:3,ac:'#2e86de',g:1,fg:1,lan:1},
-{id:'nina',n:'Nina',r:'',h:'#211b25',s:'#e7a983',b:'#cd3829',p:'#263453',st:5,o:2,ac:'#ef6a50',lan:1},
-{id:'eliane',n:'Eliane',r:'',h:'#be934b',s:'#efb88d',b:'#282b32',p:'#2a3450',st:0,o:2,ac:'#75b9b5'}];
+{id:'belena',n:'Belena',r:'',h:'#36261f',s:'#e9b99d',b:'#25252c',p:'#404455',st:5,o:3,ac:'#d5d0cb',lan:1},
+{id:'miscovicz',n:'Miscovicz',r:'',h:'#30201b',s:'#e3ae91',b:'#245aa7',p:'#2e3644',st:1,o:2,ac:'#222936',logo:1}];
 const CHV={};
 function chFrame(ch,v,fr,ex){const key=ch.n+v+fr+ex;return CHV[key]||(CHV[key]=spr2(10,16,()=>{
 const H=ch.h,Hh=mix(H,255,.3),S=ch.s,Sd=mix(S,0,.16),B=ch.b,Bh=mix(B,255,.28),Bd=mix(B,0,.3),P=ch.p,Pd=mix(P,0,.3),D='#1a1a2e',bo=fr==5?1:0,hy=bo,st=ch.st,sd=v=='s',fr_=v=='f',ty=8+bo;
@@ -342,9 +340,9 @@ if(sv){
 if(sv)$('#sCont').onclick=()=>{S.nome=sv.nome;S.ch=sv.ch||0;sc=sv.sc&&sv.sc.s!=null?sv.sc:{s:0,h:0};tg=sv.tg||{};decisions=sv.decisions||[];S.progress=sv.progress??sv.ph??0;S.stageResume=sv.stageResume;S.mode='Jornada';mapScreen(Math.min(S.progress,P.length-1))};
 $('#sSet').onclick=settingsScreen;$('#sExit').onclick=()=>window.close()}
 function settingsScreen(){introScreen('settings',splash);
-app.innerHTML=`<section class="intro-copy"><h1>Configurações</h1><p>Ajuste a leitura, o som e o ritmo da jornada.</p>${volumeControl('volume')}<button class="intro-button" id="contrast">Alto contraste</button><button class="intro-button" id="calm">Ritmo tranquilo</button><button class="intro-button" id="peace">Rota sem combate</button><button class="intro-link" id="clr">Apagar progresso salvo</button><p id="clrMsg" role="status"></p></section>`;
+app.innerHTML=`<section class="intro-copy"><h1>Configurações</h1><p>Ajuste a leitura, o som e o ritmo da jornada.</p>${volumeControl('volume')}<button class="intro-button" id="contrast">Alto contraste</button><button class="intro-button" id="calm">Ritmo tranquilo</button><button class="intro-link" id="clr">Apagar progresso salvo</button><p id="clrMsg" role="status"></p></section>`;
 bindVolume('volume');
-for(const [id,key] of [['contrast','contrast'],['calm','calm'],['peace','peace']]){const button=$('#'+id);button.setAttribute('aria-pressed',SET[key]);button.onclick=()=>{SET[key]=!SET[key];saveSettings();button.setAttribute('aria-pressed',SET[key])}};
+for(const [id,key] of [['contrast','contrast'],['calm','calm']]){const button=$('#'+id);button.setAttribute('aria-pressed',SET[key]);button.onclick=()=>{SET[key]=!SET[key];saveSettings();button.setAttribute('aria-pressed',SET[key])}};
 $('#clr').onclick=()=>confirmSaveChange('Apagar progresso',()=>{clearSave();$('#clrMsg').textContent='Não há uma jornada salva.'})}
 function title(){introScreen('welcome',splash);S.ph=-1;S.mode='';
 app.innerHTML=`<section class="intro-copy"><h1>Como podemos chamar você?</h1><form id="welcome-form"><label for="nm">Seu nome</label><input id="nm" maxlength="14" autocomplete="off" aria-describedby="er"><p id="er" role="alert"></p><button class="intro-button primary" id="go">Escolher personagem</button></form></section>`;
@@ -412,7 +410,7 @@ centerHero(false);
 $('#ok').onclick=menu}
 function menu(){introScreen('modes',pickChar);S.mode='Menu';S.ph=-1;
 const mode=(id,title,copy,world,camera)=>`<button class="mode-choice" id="${id}"><canvas class="mode-art" width="960" height="600" data-world="${world}" data-camera="${camera}" aria-hidden="true"></canvas><span class="mode-copy"><b>${title}</b><small>${copy}</small></span><span class="mode-arrow" aria-hidden="true">→</span></button>`;
-app.innerHTML=`<section class="mode-select"><header><h1>Como você quer jogar?</h1><button class="intro-link" id="m4">Trocar personagem</button></header><div class="mode-grid">${mode('m1','Exploração','Controle seu personagem e descubra os cinco lugares do bairro.',0,46)}${mode('m2','Descubra o seu perfil','Oito situações, duas escolhas por caso e um perfil mais completo.',4,93)}${mode('m3','Quiz Skills','Dez situações com gabarito, explicações e revisão dos erros.',1,35)}</div></section>`;
+app.innerHTML=`<section class="mode-select"><header><h1>Como você quer jogar?</h1><button class="intro-link" id="m4">Trocar personagem</button></header><div class="mode-grid">${mode('m1','Exploração','Controle seu personagem e descubra os cinco lugares do bairro.',0,46)}${mode('m2','Descubra o seu perfil','Oito situações para descobrir como você prefere agir.',4,93)}${mode('m3','Quiz Skills','Dez situações com gabarito, explicações e revisão dos erros.',1,35)}</div></section>`;
 $('#m1').onclick=journey;$('#m2').onclick=quick;$('#m3').onclick=train;$('#m4').onclick=pickChar}
 /* ---------- Jornada ---------- */
 const P=[
@@ -427,15 +425,19 @@ const P=[
 ];
 function journey(){const saved=loadGame();if(saved&&saved.nome!==S.nome){confirmSaveChange('Começar outra jornada',()=>{clearSave();journey();});return}resetScore();S.progress=0;S.stageResume=null;if(saved){S.progress=saved.progress??saved.ph??0;S.stageResume=saved.stageResume;sc=saved.sc||sc;tg=saved.tg||{};decisions=saved.decisions||[]}S.mode='Jornada';mapScreen(Math.min(S.progress,P.length-1))}
 
-function phaseScreen(i,resume=false){clr();nav(toggleStagePause);$('#bk').textContent='Pausa';$('#hm').hidden=true;S.ph=i;document.body.classList.add('playing');document.body.classList.remove('splash');const p=P[i];
+function phaseScreen(i,resume=false,tour=false){clr();nav(toggleStagePause);$('#bk').textContent='Pausa';$('#hm').hidden=true;S.ph=i;document.body.classList.add('playing');document.body.classList.remove('splash');const p=P[i];
 app.innerHTML=`<div class="pstage"><canvas id="c" width="160" height="100"></canvas></div><div class="dpad" id="dp"><i></i><button data-k="u" aria-label="Cima">▲</button><i></i><button data-k="l" aria-label="Esquerda">◀</button><button data-k="d" aria-label="Baixo">▼</button><button data-k="r" aria-label="Direita">▶</button></div><details class="pinfo"><summary>?</summary><div class="panel"><h2>Fase ${i+1}: ${p.n}</h2><p>${fx(p.i)}</p><p>Objetivo: ${p.obj}</p><p class="keyboard-help"><small>Mover: setas ou WASD. Shift para correr, X para sprint, C para agachar, J para pular, Espaço para esquivar e Esc para pausar.</small></p><div id="chal"></div><p id="st"></p></div></details>`;
 app.querySelectorAll('#dp button').forEach(b=>bindArenaButton(b,b.dataset.k));
-const w=stage($('#c'),i,S.ch);banner(i);w.play=true;w.auto=false;w.hp=3;w.px=12;w.py=88;
-const dn=()=>{if(!w.play)return;w.play=false;w.mv=false;w.motion='idle';w.z=w.dash=0;resetArenaInput();finishExploration(w)};
-mkObs(w,p.ob,p.t=='m'?[[20,78,140,92]]:[]);mkEn(w,SET.peace?[]:p.en);
-p.t=='c'?cCollect(w,p.k,p.it,dn):p.t=='m'?cMem(w,p.k,dn):cGoal(w,dn);
-installStageUI(w);
-if(resume)restoreStage(w,dn)}
+const w=stage($('#c'),i,S.ch);
+w.play=true;w.auto=false;w.tour=true;w.hp=null;w.brain=null;w.introTicks=0;
+w.streetWidth=336*5;w.bounds.maxX=w.streetWidth-7;w.px=i*336+12;w.py=88;
+if(resume&&S.stageResume?.world){w.px=clamp(S.stageResume.x,7,w.bounds.maxX);w.py=clamp(S.stageResume.y,74,97)}
+w.doors=SENAC_MODULAR_DEBUG.worldDoors();w.objective='Explore o bairro';
+w.hint='Entre nas lojas pela porta marcada. Use E ou toque em Entrar.';
+installStageUI(w);$('.pinfo').remove();
+$('#back-map').textContent='Voltar ao menu';
+$('#back-map').onclick=()=>{saveStage(w);menu()};
+}
 function cCollect(w,k,it,done){let n=0;const ch=$('#chal'),s=SPR[it];w.items=[];for(let j=0;j<k;j++){const p=pick(w,[[0,64,28,100]],12);w.items.push({x:p.x,y:p.y,g:0})}
 const up=()=>ch.innerHTML=`<p>Coletados: ${n}/${k}</p>`;up();
 w.draw=t=>w.items.forEach(o=>{if(o.g)return;const b=(t>>3)&1;R(o.x-3,o.y+1,6,1,'#00000055');X.drawImage(s,Math.round(o.x-s.width/2),Math.round(o.y-s.height-2-b))});
@@ -495,11 +497,11 @@ const CITY_PICKUPS=[
   {key:'phone',name:'Celular',plural:'Celulares',place:'Benoit'},
   {key:'apple',name:'Maçã',plural:'Maçãs',place:'Mercado Bahniuk'}
 ];
-const TIPS=['No Posto, use as setas ou WASD para alcançar o primeiro galão vermelho.','Se o chão ficar marcado, saia da área ou use Espaço para esquivar.','Observe a ferramenta do guardião: ela se move antes do golpe.','Na Livraria, fique dentro de cada círculo até completar a carga.','Na Benoit, pare antes do sinal vermelho.','No Mercado, pegue as maçãs na ordem das placas. Eu posso mostrar mais devagar.','O objetivo fica na tela mesmo durante o aviso de golpe.','Use Esc para pausar. Você pode revisitar as fases a partir do mapa.'];
+const TIPS=['Aproxime-se da porta marcada e pressione E para entrar.','Use as setas ou WASD para percorrer o bairro.'];
 function side(){const n=$('#sn');if(!n)return;n.textContent=S.nome||'Aventureiro';$('#sr').hidden=true;$('#sm').textContent=(S.mode||'Explorando')+(S.ph>=0?' - Fase '+(S.ph+1)+'/'+P.length:'');$('#sw').innerHTML=P.map((p,i)=>`<li><b style="color:${i<S.ph?'#6df08e':i==S.ph?'#ffe066':'#7fa0c8'}">${i<S.ph?'+':i==S.ph?'>':'-'}</b><span>${p.n}</span></li>`).join('')}
 function sideInit(){const im=c=>`<img src="${c.toDataURL()}" alt="">`,spk=spr2(12,10,()=>{R(0,7,12,3,'#4a4e6a');[1,5,9].forEach(x=>T(x,0,3,8,'#d0d4e8'))}),li=a=>a.map(([c,n,d],i)=>`<li style="--row:${i}">${im(c)}<span>${n}<small>${d}</small></span></li>`).join('');
 $('#al').innerHTML=`<div class="panel sd side-brand"><canvas id="slg" class="logo"></canvas><span>AVENTURA PROFISSIONAL</span></div><div class="panel sd hero-card"><h2><i>01</i> SEU HERÓI</h2><div class="hero-stage"><canvas id="sh" width="12" height="18"></canvas></div><b id="sn"></b><small id="sr"></small><div class="hero-life"><canvas id="shh" width="25" height="7"></canvas><span>ENERGIA</span></div><small id="sm"></small></div><div class="panel sd inventory-card"><h2><i>02</i> INVENTÁRIO</h2><ul class="lg">${CITY_PICKUPS.map(item=>`<li><img src="assets/modular/pickup-${item.key}.png" alt=""><span>${item.name}<small>${item.place}</small></span></li>`).join('')}</ul></div><div class="panel sd skills-card"><h2><i>03</i> HABILIDADES</h2><div class="skill-group soft"><p>Soft Skills</p><small>Comunicação · Liderança · Empatia · Criatividade · Equipe · Adaptação</small></div><div class="skill-group hard"><p>Hard Skills</p><small>Lógica · Programação · Dados · Ferramentas · Técnica</small></div></div>`;
-$('#ar').innerHTML=`<div class="panel sd guide-card"><h2>CORUJA GUIA <i>?</i></h2><div class="owl-stage"><canvas id="so" width="24" height="26"></canvas></div><div class="bub"><p id="st2"></p></div></div><div class="panel sd boss-card"><h2>CHEFES <span>DOS MUNDOS</span></h2><ul class="lg">${li(Object.entries(BOSS).map(([k,v])=>[SPR[k+'0'],v.name,v.t]))}</ul></div><div class="panel sd controls-card"><h2>CONTROLES</h2><p><span class="kc">W</span><br><span class="kc">A</span><span class="kc">S</span><span class="kc">D</span></p><small>Movimento</small><p><span class="kc wide">Esc</span> pausar</p></div><div class="panel sd worlds-card"><h2>MUNDOS</h2><ol id="sw" class="lg"></ol></div>`;
+$('#ar').innerHTML=`<div class="panel sd guide-card"><h2>CORUJA GUIA <i>?</i></h2><div class="owl-stage"><canvas id="so" width="24" height="26"></canvas></div><div class="bub"><p id="st2"></p></div></div><div class="panel sd controls-card"><h2>CONTROLES</h2><p><span class="kc">W</span><br><span class="kc">A</span><span class="kc">S</span><span class="kc">D</span></p><small>Movimento</small><p><span class="kc wide">Esc</span> pausar</p></div><div class="panel sd worlds-card"><h2>MUNDOS</h2><ol id="sw" class="lg"></ol></div>`;
 paintLogo($('#slg'));let k=0,ti=0;const tk=()=>{k++;if(!$('#sh'))return;const a=$('#sh').getContext('2d');a.clearRect(0,0,12,18);a.drawImage(chFrame(CH[S.ch],(k>>3)%6<3?'f':'s',1+((k>>1)&3),k%90<4?1:0),0,0);
 const h=$('#shh').getContext('2d'),hp=W&&W.hp!=null?W.hp:3;h.clearRect(0,0,25,7);for(let j=0;j<3;j++)h.drawImage(j<hp?SPR.heart:SPR.heartE,j*9,0);
 const o=$('#so').getContext('2d');o.clearRect(0,0,24,26);o.drawImage(OWL(k%34<3,(k%60<8)&&(k>>1)&1,0),0,(k>>3)&1);if(k%60==1){$('#st2').textContent=(ti==0?'Olá, '+(S.nome||'aventureiro')+'! ':'')+TIPS[ti++%TIPS.length]}};tk();setInterval(tk,120);side()}

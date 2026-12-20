@@ -27,25 +27,20 @@
  };
  atlas.onerror=()=>console.warn('Não foi possível carregar assets/sprites/adventure-atlas.png.');
  atlas.src='assets/sprites/adventure-atlas.png';
- const originalFrame=chFrame;
- chFrame=function(ch,v,fr,ex){
-  const sprite=originalFrame(ch,v,fr,ex),walk=fr>=1&&fr<=4;
-  const col=v==='b'?5:v==='s'?(walk?4:3):(walk?(fr%2?1:2):0);
-  heroRegions.set(sprite,{id:ch.id,col});
-  return sprite;
+ const fallback=chFrame,frames=new Map();
+ chFrame=function(character,view,frame,expression){
+  return frames.get([character.id,view,frame%6].join('/'))||fallback(character,view,frame,expression);
  };
- async function loadHeroSheet(file, ids){
-  const image=new Image();image.src=file;
-  try{await image.decode()}catch{console.warn('Falha ao carregar '+file);return false}
-  const pixel=document.createElement('canvas');
-  pixel.width=image.naturalWidth;pixel.height=image.naturalHeight;
-  const ctx=pixel.getContext('2d');
-  ctx.drawImage(image,0,0);
-  const width=184,height=pixel.height/ids.length;
-  const centers=[167,406,644,884,1122,1367];
-  ids.forEach((id,row)=>id && heroSheets.set(id,{image,pixel,width,height,centers,y:row*height}));
+ globalThis.SENAC_HERO_ART_READY=(async()=>{
+  const sheet=new Image();sheet.src='assets/sprites/belena-miscovicz.png';await sheet.decode();
+  ['belena','miscovicz'].forEach((id,hero)=>['f','s','b','motion'].forEach((view,direction)=>{
+   for(let f=0;f<6;f++){
+    const cell=document.createElement('canvas');cell.width=256;cell.height=320;
+    cell.getContext('2d').drawImage(sheet,f*256,(hero*4+direction)*320,256,320,0,0,256,320);
+    frames.set([id,view,f].join('/'),cell);
+   }
+  }));
   return true;
- }
- globalThis.SENAC_HERO_ART_READY=loadHeroSheet('assets/sprites/team-blue.png',['adrian','marco-antonio','nina','eliane']);
+ })();
  const sidePortrait=$('#sh');if(sidePortrait){sidePortrait.width=144;sidePortrait.height=216;const sideContext=sidePortrait.getContext('2d');sideContext.setTransform(12,0,0,12,0,0);sideContext.imageSmoothingEnabled=false}
 })();

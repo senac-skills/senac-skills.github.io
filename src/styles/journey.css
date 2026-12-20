@@ -105,6 +105,12 @@ body[data-intro="journey"] .city-map h1, body[data-intro] .practice-shell h1 {
 .practice-result { margin-top:12px; }
 body.playing #nav { top: auto; bottom: 12px; left: auto; right: 62px; padding: 0; background: none; }
 body.playing #bk { font: 750 15px var(--font-interface); color: var(--city-amber); background: var(--city-night); border: 1px solid var(--city-amber); box-shadow: none; padding: 8px 12px; }
+.door-action { position:absolute; top:12px; left:50%; transform:translateX(-50%); z-index:26;
+  border:2px solid #ffe294; background:#09233d; color:#fff4ce; padding:10px 16px;
+  font:800 clamp(14px,2vw,19px) var(--font-interface); border-radius:8px; cursor:pointer; white-space:nowrap; }
+.city-objective[hidden] { display:none; }
+@media(max-width:1100px){.door-action{top:40%;}}
+@media(max-width:1100px){.pstage:has(~ .city-objective[hidden]) .door-action{top:10px;}}
 .city-objective {
   position: absolute; z-index: 20; left: 12px; top: 12px;
   box-sizing:border-box; width:min(410px, 68vw); padding:clamp(9px,1.5vw,16px) clamp(12px,2vw,20px);

@@ -88,7 +88,7 @@ function moveHero(w) {
   const mx = dash ? w.dashX * dashSpeed : w.vx, my = dash ? w.dashY * dashSpeed : w.vy;
   const maxX = w.bounds?.maxX ?? 153;
   const desiredX = clamp(w.px + mx, 7, maxX);
-  const nx = w.limitX ? w.limitX(desiredX) : desiredX, ny = clamp(w.py + my, GROUND_TOP, GROUND_BOTTOM);
+  const nx = w.limitX ? w.limitX(desiredX) : desiredX, ny = clamp(w.py + my, w.bounds?.minY ?? GROUND_TOP, GROUND_BOTTOM);
   const x0 = w.px, y0 = w.py;
   if (!blk(w, nx, w.py)) w.px = nx; else w.vx = 0;
   if (!blk(w, w.px, ny)) w.py = ny; else w.vy = 0;
@@ -115,20 +115,6 @@ function moveHero(w) {
   if(w.practice)teachPosto(w);
 }
 
-function enemyTick(w, t) {
-  for (const o of w.en) {
-    if (o.combat) continue;
-    if (o.t !== 'spike') {
-      const flying = o.t === 'bat' || o.t === 'drone', nx = o.x + o.d * o.s;
-      if (nx > (o.boundR ?? 140) || nx < (o.boundL ?? 34) || (!flying && blk(w, nx, o.y))) o.d *= -1;
-      else o.x = nx;
-      if (flying) o.y = clamp(o.y0 + Math.sin((t + o.b) / 9) * 9, 70, 96);
-    } else if (((t >> 5) & 1) || w.z >= 3) continue;
-    const boss = BOSSK.has(o.t);
-    if (Math.abs(w.px - o.x) < (boss ? 10 : 6) && Math.abs(w.py - o.y) < (boss ? 8 : 5)) hurt(w, o);
-  }
-}
-
 function playStage(cv, w) {
   const surface = stageViewport(cv);
   let raf, previous, pending = 0, steps = 0, before;
@@ -136,6 +122,11 @@ function playStage(cv, w) {
   const step = () => {
     before = snapshot();
     if (w.paused) return;
+    if (w.room) {
+      moveHero(w.room);
+      if(w.room.py>=97 && K.d && Math.abs(w.room.px-80)<=16 && !w.room.z) w.useDoor();
+      return;
+    }
     if (w.introTicks > 0) {
       if(K.l||K.r||K.u||K.d||K.jump||K.dash||K.crouch||w.tapJump||w.tapDash)w.introTicks=0;
       else { w.introTicks--; return; }
@@ -160,7 +151,7 @@ function playStage(cv, w) {
     if (w.happy > 0) w.happy--;
     w.en.forEach(o => { o.prevX = o.x; o.prevY = o.y; });
     w.brain?.(t);
-    enemyTick(w, t);
+
     w.tick?.(t);
   };
   const frame = now => {

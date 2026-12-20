@@ -30,10 +30,7 @@ const TRAINING_CHECKS = [
 ];
 
 // Normalized eye positions in each cropped guardian sprite.
-const GUARDIAN_EYES = {
-  relogio: [.486,.56,.19,'#a3efff'], nevoa: [.43,.515,.215,'#e7fdb5'],
-  ia: [.49,.56,.16,'#fff2b3'], esfinge: [.47,.545,.13,'#ffe6b5'], fenix: [.475,.548,.19,'#ffe2ac']
-};
+
 
 function showQuestion(host, section){
   host.replaceChildren(section);
@@ -54,7 +51,7 @@ function showQuestion(host, section){
 
 function question(q, host, onContinue, label = 'Continuar') {
   const choices = sh(q.o), graded = choices.some(([, meta]) => meta.correct === true);
-  const boss = BOSS[q.boss], modal = host.id === 'qh';
+  const modal = host.id === 'qh';
   const section = document.createElement('section');
   section.className = q.work ? 'quiz-card work-card' : 'quiz-card';
   section.setAttribute('role', modal ? 'dialog' : 'region');
@@ -65,7 +62,6 @@ function question(q, host, onContinue, label = 'Continuar') {
       ${q.work ? '' : '<canvas class="quiz-owl" width="192" height="208" aria-hidden="true"></canvas>'}
       <div><p class="quiz-kicker">${q.mission ? esc(q.progress) : graded ? 'Teste de conhecimento' : 'Decisão de perfil'}</p>
         ${q.title ? `<p class="work-title">${esc(q.title)}</p>` : ''}
-        ${boss ? `<p class="quiz-boss">${esc(boss.name)}</p>` : ''}
         <h2 id="quiz-title" tabindex="-1">${esc(q.q)}</h2>
       </div>
       ${q.work ? '<button class="btn alt sm work-pause" type="button">Pausa</button>' : ''}
@@ -102,25 +98,7 @@ function question(q, host, onContinue, label = 'Continuar') {
   const drawOwl = mood => {
     if (!owl) return;
     owl.clearRect(0, 0, 192, 208);
-    const portrait = boss && SENAC_MODULAR_DEBUG.bosses[q.boss];
-    if (!portrait) return owl.drawImage(OWL(false, false, mood), 0, 0, 192, 208);
-    owl.fillStyle = mood === 2 ? '#735328' : mood === 0 ? '#773831' : '#182d49';
-    owl.fillRect(0, 0, 192, 208);
-    const scale = Math.min(176 / portrait.width, 185 / portrait.height), w=portrait.width*scale,h=portrait.height*scale;
-    owl.save();owl.translate(96,196);owl.rotate(mood===2?-.045:mood===0?.055:0);
-    owl.drawImage(portrait,-w/2,-h,w,h);
-    if (mood!==1 && GUARDIAN_EYES[q.boss]) {
-      const [left,right,faceY,color]=GUARDIAN_EYES[q.boss], y=(faceY-1)*h;
-      [left,right].forEach((eye,i)=>{
-        const x=(eye-.5)*w;
-        if(q.boss!=='ia'){owl.fillStyle='#181b24';owl.fillRect(x-4,y-4,8,7);}
-        owl.strokeStyle=color;owl.lineWidth=2;owl.beginPath();
-        if(mood===2){owl.moveTo(x-2.7,y+.5);owl.lineTo(x,y-2);owl.lineTo(x+2.7,y+.5);}
-        else {owl.moveTo(x-2.8,y+(i===0?-2.2:0));owl.lineTo(x+2.8,y+(i===0?0:-2.2));}
-        owl.stroke();
-      });
-    }
-    owl.restore();
+    owl.drawImage(OWL(false,false,mood),0,0,192,208);
   };
   drawOwl(1);
 
@@ -166,6 +144,7 @@ function question(q, host, onContinue, label = 'Continuar') {
       title = `${option.k === 's' ? 'Soft Skill' : 'Hard Skill'} · ${skill}`;
       detail = `Essa escolha indica que ${description}.`;
     }
+    if(graded)citySound(correct?"collect":"warning");
     drawOwl(graded && !correct ? 0 : 2);
     drawSpeakers(graded && !correct ? 3 : 2);
     feedback.dataset.state = graded ? correct ? 'correct' : 'incorrect' : 'selected';
